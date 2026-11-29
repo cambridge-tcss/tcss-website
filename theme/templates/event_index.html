@@ -52,15 +52,15 @@
   <section class="events-section" aria-labelledby="past-events-title">
     <div class="section-header">
       <h2 id="past-events-title">Past events archive</h2>
-      <p>Browse a record of previous events.</p>
+      <p>Shown below are the five most recent past events publicised on this website.</p>
       <a class="content-link" href="{{ SITEURL }}/category/events.html">View full archive</a>
     </div>
 
     <div class="event-list event-list--archive">
-      {% set recent_event_count = 0 %}
-      {% for article in articles|sort(attribute='date', reverse=True) if article.category.name|lower == 'events' and not article.isupcoming %}
-        {% if recent_event_count < 5 %}
-          {% set recent_event_count = recent_event_count + 1 %}
+      {% set recent_events = namespace(count=0) %}
+      {% for article in articles|sort(attribute='date', reverse=True) if article.category.name|lower == 'events' and article.status|lower == 'published' and not article.isupcoming %}
+        {% if recent_events.count < 5 %}
+          {% set recent_events.count = recent_events.count + 1 %}
           <article class="event-card event-card--past">
             <h3>{{article.eventtype}}: <a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a></h3>
             <p class="past-meta">
@@ -69,8 +69,8 @@
             </p>
           </article>
         {% endif %}
-        {% else %}
-          <p class="no-posts-notice">No past events recorded yet.</p>
+      {% else %}
+        <p class="no-posts-notice">No past events recorded yet.</p>
       {% endfor %}
     </div>
   </section>
