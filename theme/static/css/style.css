@@ -633,7 +633,8 @@ so the gap below the page title on location guide page looks consistent */
 
 /* Small Mobile Screens (480px and below) */
 @media (max-width: 30rem) {
-  .event-card--upcoming h3 {
-    font-size: 1.05rem; /* Adjust title scaling so long talk names don't wrap awkwardly */
+  .event-card h3,
+  .article-card h3 {
+    font-size: 1.2rem; /* Adjust title scaling so long talk names don't wrap awkwardly */
   }
 }
