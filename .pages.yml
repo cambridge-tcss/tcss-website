@@ -39,8 +39,8 @@ content:
     type: collection
     path: content/events
     filename:
-      template: "{fields.date}-{fields.eventtype}-{primary}.md"
-      field: create
+      template: "{fields.date}-{fields.eventtype}-{hour}{minute}{second}.md"
+      field: false
     view:
       fields: [title, date, status, eventtype, speaker]
       primary: title

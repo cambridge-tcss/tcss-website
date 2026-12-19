@@ -4,16 +4,19 @@ from pathlib import Path
 
 from pelican import signals
 
-from pelican import signals
 
 def resolve_custom_fields(instance):
     if getattr(instance, "eventtype", None) == "Other":
-        instance.eventtype = str(getattr(instance, "eventtype_custom", "") or "").strip()
+        instance.eventtype = str(
+            getattr(instance, "eventtype_custom", "") or ""
+        ).strip()
 
     if getattr(instance, "location", None) == "Other":
         instance.location = str(getattr(instance, "location_custom", "") or "").strip()
 
+
 signals.content_object_init.connect(resolve_custom_fields)
+
 
 def load_sponsors():
     sponsors_file = Path(__file__).parent / "data" / "sponsors.csv"
@@ -91,7 +94,7 @@ def load_social_links():
 
 def add_event_status(generator):
     """Dynamically set article.isupcoming based on build time (UTC aware)."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(timezone.UTC)
 
     for article in generator.articles:
         # 1. Guard clause: Ignore non-events
@@ -107,7 +110,7 @@ def add_event_status(generator):
         # 3. Ensure event date is timezone-aware for comparison
         event_date = article.date
         if event_date.tzinfo is None:
-            event_date = event_date.replace(tzinfo=timezone.utc)
+            event_date = event_date.replace(tzinfo=timezone.UTC)
 
         # Compare dates in the event's timezone so date-only events stay upcoming all day.
         today = now.astimezone(event_date.tzinfo).date()
@@ -115,8 +118,40 @@ def add_event_status(generator):
         article.istoday = event_date.date() == today
 
 
+def _sort_key_for_slug_dedup(article):
+    """Sort oldest-first by date, then source_path, so existing URLs stay stable."""
+    date = getattr(article, "date", None)
+    if date is None:
+        normalized_date = datetime.max.replace(tzinfo=timezone.UTC)
+    elif date.tzinfo is None:
+        normalized_date = date.replace(tzinfo=timezone.UTC)
+    else:
+        normalized_date = date.astimezone(timezone.UTC)
+    return (normalized_date, str(getattr(article, "source_path", "") or ""))
+
+
+def deduplicate_article_slugs(generator):
+    """Ensure every published article has a unique slug within its category."""
+    seen_by_category = {}
+
+    for article in sorted(generator.articles, key=_sort_key_for_slug_dedup):
+        category_slug = article.category.slug if hasattr(article, "category") else ""
+        seen = seen_by_category.setdefault(category_slug, set())
+
+        base_slug = article.slug
+        candidate = base_slug
+        suffix = 1
+        while candidate in seen:
+            candidate = f"{base_slug}-{suffix}"
+            suffix += 1
+
+        article.slug = candidate
+        seen.add(candidate)
+
+
 def register():
     signals.article_generator_finalized.connect(add_event_status)
+    signals.article_generator_finalized.connect(deduplicate_article_slugs)
 
 
 register()
@@ -192,7 +227,9 @@ ARTICLE_EXCLUDES = ["admin"]
 PAGE_EXCLUDES = ["admin"]
 EXTRA_PATH_METADATA = {
     "extra/googlec08cdfc542823a7d.html": {"path": "googlec08cdfc542823a7d.html"},
-    "extra/pages-index.html": {"path": "pages/index.html"} # This is a rick roll for people who try to access the pages index page. It is not linked anywhere on the site, so it would take very deliberate effort to find it. It is a fun easter egg for those who do find it, and a deterrent for those who try to access the pages index page.
+    "extra/pages-index.html": {
+        "path": "pages/index.html"
+    },  # This is a rick roll for people who try to access the pages index page. It is not linked anywhere on the site, so it would take very deliberate effort to find it. It is a fun easter egg for those who do find it, and a deterrent for those who try to access the pages index page.
 }
 
 # Organize static pages into /pages/
