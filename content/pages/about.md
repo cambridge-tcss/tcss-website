@@ -9,7 +9,7 @@ template: page
 url: about-us/
 save_as: pages/about-us.html
 ---
-![](/static/images/About-page-banner.png)
+![TCSS-about-page-banner](/static/images/About-page-banner.png)
 
 **Society background**
 
