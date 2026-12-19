@@ -1,5 +1,5 @@
 import csv
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from pelican import signals
@@ -94,7 +94,7 @@ def load_social_links():
 
 def add_event_status(generator):
     """Dynamically set article.isupcoming based on build time (UTC aware)."""
-    now = datetime.now(timezone.UTC)
+    now = datetime.now(UTC)
 
     for article in generator.articles:
         # 1. Guard clause: Ignore non-events
@@ -110,7 +110,7 @@ def add_event_status(generator):
         # 3. Ensure event date is timezone-aware for comparison
         event_date = article.date
         if event_date.tzinfo is None:
-            event_date = event_date.replace(tzinfo=timezone.UTC)
+            event_date = event_date.replace(tzinfo=UTC)
 
         # Compare dates in the event's timezone so date-only events stay upcoming all day.
         today = now.astimezone(event_date.tzinfo).date()
@@ -122,11 +122,11 @@ def _sort_key_for_slug_dedup(article):
     """Sort oldest-first by date, then source_path, so existing URLs stay stable."""
     date = getattr(article, "date", None)
     if date is None:
-        normalized_date = datetime.max.replace(tzinfo=timezone.UTC)
+        normalized_date = datetime.max.replace(tzinfo=UTC)
     elif date.tzinfo is None:
-        normalized_date = date.replace(tzinfo=timezone.UTC)
+        normalized_date = date.replace(tzinfo=UTC)
     else:
-        normalized_date = date.astimezone(timezone.UTC)
+        normalized_date = date.astimezone(UTC)
     return (normalized_date, str(getattr(article, "source_path", "") or ""))
 
 

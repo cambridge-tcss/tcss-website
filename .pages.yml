@@ -183,7 +183,7 @@ content:
     subfolders: false
     filename: "{primary}.md"
     view:
-      fields: [title, status, date]
+      fields: [title, status]
       primary: title
       sort: [title]
     fields:
@@ -203,13 +203,6 @@ content:
           values:
             - draft
             - published
-      - name: date
-        label: Date last updated
-        type: date
-        description: The date this page was last updated.
-        options:
-          time: false
-          format: "yyyy-MM-dd"
       - name: summary
         label: Summary
         type: text
@@ -238,7 +231,7 @@ content:
     path: content/pages/location_guides
     filename: "{primary}.md"
     view:
-      fields: [title, status, date]
+      fields: [title, status]
       primary: title
       sort: [title]
     fields:
@@ -256,13 +249,6 @@ content:
           values:
             - draft
             - published
-      - name: date
-        label: Date last updated
-        type: date
-        description: The date this location guide was last updated.
-        options:
-          time: false
-          format: "yyyy-MM-dd"
       - name: summary
         label: Summary
         type: text
