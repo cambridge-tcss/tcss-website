@@ -274,3 +274,17 @@ content:
         label: Save as
         type: string
         readonly: true
+
+  - name: constitution
+    label: Constitution
+    type: file
+    path: content/documents/constitution.md
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+        readonly: true
+      - name: body
+        label: Body
+        type: rich-text

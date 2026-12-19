@@ -39,6 +39,19 @@ jobs:
       - name: Build site
         run: pelican content --output output --settings publishconf.py
 
+      - name: Cache constitution PDF
+        id: constitution-cache
+        uses: actions/cache@v4
+        with:
+          path: output/static/documents/constitution.pdf
+          key: constitution-pdf-${{ hashFiles('content/documents/constitution.md', 'scripts/build_constitution_pdf.py') }}
+
+      - name: Build constitution PDF
+        if: steps.constitution-cache.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install weasyprint
+          python scripts/build_constitution_pdf.py
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
