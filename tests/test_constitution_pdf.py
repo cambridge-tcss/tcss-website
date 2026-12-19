@@ -17,7 +17,7 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
         self.assertIn('<h1 class="doc-title">Document A: Constitution</h1>', html_doc)
         self.assertIn("<h2>17 Dissolution</h2>", html_doc)
         self.assertIn("7th Revision on 3 December 2026", html_doc)
-        self.assertIn("<ul>\n<li>(a) may attend any meeting", html_doc)
+        self.assertIn('<ul class="label-list">\n<li>(a) may attend any meeting', html_doc)
         self.assertIn("<ul>\n<li>A President,</li>", html_doc)
         self.assertIn("1st Revision on 25 January 2014.<br />", html_doc)
 

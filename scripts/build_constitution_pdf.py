@@ -1,6 +1,7 @@
 """Render content/documents/constitution.md to output/static/documents/constitution.pdf."""
 
 import html
+import re
 from pathlib import Path
 
 import markdown
@@ -50,6 +51,11 @@ li {
 }
 
 ul {
+  list-style-type: disc;
+  padding-left: 18pt;
+}
+
+ul.label-list {
   list-style-type: none;
   padding-left: 16pt;
 }
@@ -78,10 +84,21 @@ def parse_frontmatter(md_text: str) -> tuple[str, str]:
     return title, body
 
 
+def _style_labeled_sublists(rendered_html: str) -> str:
+    """Suppress bullets on sublists whose items already carry (a)/(i) labels."""
+    return re.sub(
+        r"<ul>(\s*<li>\([a-z0-9]+\)\s)",
+        r'<ul class="label-list">\1',
+        rendered_html,
+    )
+
+
 def markdown_to_html_document(md_text: str) -> str:
     """Convert constitution Markdown (with optional frontmatter) into a styled HTML document."""
     title, body = parse_frontmatter(md_text)
-    rendered_body = markdown.markdown(body, extensions=["sane_lists"])
+    rendered_body = _style_labeled_sublists(
+        markdown.markdown(body, extensions=["sane_lists"])
+    )
     return (
         "<!DOCTYPE html>\n"
         '<html lang="en">\n'
