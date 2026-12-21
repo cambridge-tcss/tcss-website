@@ -105,7 +105,7 @@ content:
       - name: location
         label: Location (with Guide)
         type: reference
-        description: Select a venue here if the intended venue has a Location Guide (added Location Guides appear here automatically). If not, leave this blank and fill in "Custom location" below. If both are filled in, this selection takes precedence.
+        description: Select a venue here if the intended venue has a Location Guide on this website (added Location Guides appear here automatically). If not, leave this blank and fill in "Custom location" below. If both are filled in, this selection takes precedence.
         options:
           collection: location_guides
           label: "{fields.title}"
