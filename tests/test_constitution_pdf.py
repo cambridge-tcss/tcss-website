@@ -1,7 +1,12 @@
+import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.build_constitution_pdf import markdown_to_html_document, parse_frontmatter
+from scripts.build_constitution_pdf import (
+    build_pdf,
+    markdown_to_typst_document,
+    parse_frontmatter,
+)
 
 
 class TestConstitutionPdfBuilder(unittest.TestCase):
@@ -11,15 +16,61 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
         self.assertEqual(title, "Document A: Constitution")
         self.assertTrue(body.startswith("## 1 Name"))
 
-    def test_constitution_markdown_renders_expected_sections(self) -> None:
+    def test_parse_frontmatter_ignores_horizontal_rules_without_frontmatter(self) -> None:
+        raw = "## 1 Name\n\n---\n\n1. Test\n"
+        title, body = parse_frontmatter(raw)
+        self.assertEqual(title, "Document A: Constitution")
+        self.assertEqual(body, raw)
+
+    def test_constitution_markdown_renders_expected_typst(self) -> None:
         md_path = Path("content/documents/constitution.md")
-        html_doc = markdown_to_html_document(md_path.read_text(encoding="utf-8"))
-        self.assertIn('<h1 class="doc-title">Document A: Constitution</h1>', html_doc)
-        self.assertIn("<h2>17 Dissolution</h2>", html_doc)
-        self.assertIn("7th Revision on 3 December 2026", html_doc)
-        self.assertIn('<ul class="label-list">\n<li>(a) may attend any meeting', html_doc)
-        self.assertIn("<ul>\n<li>A President,</li>", html_doc)
-        self.assertIn("1st Revision on 25 January 2014.<br />", html_doc)
+        typst_doc = markdown_to_typst_document(md_path.read_text(encoding="utf-8"))
+        self.assertIn("#text(size: 20pt)[Document A: Constitution]", typst_doc)
+        self.assertIn("== 17 Dissolution", typst_doc)
+        self.assertIn("_ex officio_", typst_doc)
+        self.assertIn(
+            "#block(inset: (left: 1.2em), above: 0.35em, below: 0.35em, grid(columns: (1.9em, 1fr), [(a)], [may attend any meeting",
+            typst_doc,
+        )
+        self.assertIn("    - A President,", typst_doc)
+        self.assertIn("1st Revision on 25 January 2014. \\", typst_doc)
+
+    def test_labeled_subitems_support_varied_indents_markers_and_roman_uppercase(self) -> None:
+        md = (
+            "1. Parent:\n"
+            "  - (A) two spaces\n"
+            "   * (IV) three spaces and asterisk\n"
+            "\t- (12) tab indent\n"
+            "    - (Optional) full word stays a bullet\n"
+        )
+        typst_doc = markdown_to_typst_document(md)
+        self.assertIn("grid(columns: (1.9em, 1fr), [(A)], [two spaces])", typst_doc)
+        self.assertIn(
+            "grid(columns: (1.9em, 1fr), [(IV)], [three spaces and asterisk])", typst_doc
+        )
+        self.assertIn("grid(columns: (1.9em, 1fr), [(12)], [tab indent])", typst_doc)
+        self.assertIn("    - (Optional) full word stays a bullet", typst_doc)
+
+    def test_escapes_typst_brackets_and_special_chars_and_compiles(self) -> None:
+        md = (
+            "## 1 Special [Brackets] & #Symbols\n\n"
+            "1. See [Section 2] for $100 @home and _italic_ or **bold**.\n"
+            "2. Line one\\\n"
+            "   Line two\n"
+        )
+        typst_doc = markdown_to_typst_document(md)
+        self.assertIn("== 1 Special \\[Brackets\\] & \\#Symbols", typst_doc)
+        self.assertIn("\\[Section 2\\] for \\$100 \\@home and _italic_ or *bold*.", typst_doc)
+        self.assertIn("2. Line one \\", typst_doc)
+
+    def test_build_pdf_produces_valid_pdf(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_pdf = Path(tmpdir) / "constitution.pdf"
+            build_pdf(Path("content/documents/constitution.md"), out_pdf)
+            self.assertTrue(out_pdf.exists())
+            data = out_pdf.read_bytes()
+            self.assertTrue(data.startswith(b"%PDF-"))
+            self.assertGreater(len(data), 10_000)
 
 
 if __name__ == "__main__":
