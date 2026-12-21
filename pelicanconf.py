@@ -1,4 +1,4 @@
-import csv
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -21,78 +21,71 @@ def resolve_custom_fields(instance):
 signals.content_object_init.connect(resolve_custom_fields)
 
 
-def load_sponsors():
-    sponsors_file = Path(__file__).parent / "data" / "sponsors.csv"
-    with sponsors_file.open(newline="", encoding="utf-8") as file:
-        reader = csv.DictReader(file)
-        required_fields = {"name", "logo_file_name", "website_url"}
-        missing_fields = required_fields.difference(reader.fieldnames or [])
-        if missing_fields:
-            raise ValueError(
-                f"{sponsors_file} is missing CSV columns: {', '.join(sorted(missing_fields))}"
-            )
-
-        sponsors = []
-        for row_number, row in enumerate(reader, start=2):
-            name = (row.get("name") or "").strip()
-            if not name:
-                continue
-
-            logo_file_name = (row.get("logo_file_name") or "").strip()
-            if not logo_file_name:
-                raise ValueError(
-                    f"Missing logo_file_name for sponsor on row {row_number} of {sponsors_file}"
-                )
-
-            sponsors.append(
-                {
-                    "name": name,
-                    "logo": Path("static/sponsor_logos") / logo_file_name,
-                    "url": (row.get("website_url") or "").strip(),
-                }
-            )
-
-        return sponsors
+def _normalize_media_path(raw_path):
+    """Strip any leading slash so {{ SITEURL }}/{{ path }} works with relative URLs."""
+    return str(raw_path or "").strip().lstrip("/")
 
 
-def load_social_links():
-    social_links_file = Path(__file__).parent / "data" / "social_links.csv"
-    with social_links_file.open(newline="", encoding="utf-8") as file:
-        reader = csv.DictReader(file)
-        required_fields = {"name", "icon_file_name", "url"}
-        missing_fields = required_fields.difference(reader.fieldnames or [])
-        if missing_fields:
-            raise ValueError(
-                f"{social_links_file} is missing CSV columns: {', '.join(sorted(missing_fields))}"
-            )
+def load_sponsors(sponsors_file=None):
+    sponsors_file = Path(sponsors_file) if sponsors_file else Path(__file__).parent / "data" / "sponsors.json"
+    entries = json.loads(sponsors_file.read_text(encoding="utf-8"))
+    if not isinstance(entries, list):
+        raise ValueError(f"{sponsors_file} must contain a JSON list of sponsors")
 
-        social_links = []
-        for row_number, row in enumerate(reader, start=2):
-            name = (row.get("name") or "").strip()
-            if not name:
-                continue
+    sponsors = []
+    for index, entry in enumerate(entries, start=1):
+        name = str(entry.get("name") or "").strip()
+        if not name:
+            continue
 
-            url = (row.get("url") or "").strip()
-            if not url:
-                raise ValueError(
-                    f"Missing url for social link on row {row_number} of {social_links_file}"
-                )
+        logo = _normalize_media_path(entry.get("logo"))
+        if not logo:
+            raise ValueError(f"Missing logo for sponsor #{index} in {sponsors_file}")
 
-            icon_file_name = (row.get("icon_file_name") or "").strip()
-            if not icon_file_name:
-                raise ValueError(
-                    f"Missing icon_file_name for social link on row {row_number} of {social_links_file}"
-                )
+        sponsors.append(
+            {
+                "name": name,
+                "logo": logo,
+                "url": str(entry.get("url") or "").strip(),
+            }
+        )
 
-            social_links.append(
-                {
-                    "name": name,
-                    "icon": Path("static/social_logos") / icon_file_name,
-                    "url": url,
-                }
-            )
+    return sponsors
 
-        return social_links
+
+def load_social_links(social_links_file=None):
+    social_links_file = (
+        Path(social_links_file)
+        if social_links_file
+        else Path(__file__).parent / "data" / "social_links.json"
+    )
+    entries = json.loads(social_links_file.read_text(encoding="utf-8"))
+    if not isinstance(entries, list):
+        raise ValueError(f"{social_links_file} must contain a JSON list of social links")
+
+    social_links = []
+    for index, entry in enumerate(entries, start=1):
+        name = str(entry.get("name") or "").strip()
+        if not name:
+            continue
+
+        url = str(entry.get("url") or "").strip()
+        if not url:
+            raise ValueError(f"Missing url for social link #{index} in {social_links_file}")
+
+        icon = _normalize_media_path(entry.get("icon"))
+        if not icon:
+            raise ValueError(f"Missing icon for social link #{index} in {social_links_file}")
+
+        social_links.append(
+            {
+                "name": name,
+                "icon": icon,
+                "url": url,
+            }
+        )
+
+    return social_links
 
 
 def add_event_status(generator):
@@ -199,6 +192,7 @@ register()
 AUTHOR = "Max Lian"
 SITENAME = "Trinity College Science Society"
 SITEURL = ""
+CURRENT_YEAR = datetime.now(UTC).year
 SPONSORS = load_sponsors()
 SOCIAL_LINKS = load_social_links()
 

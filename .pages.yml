@@ -280,6 +280,48 @@ content:
         type: string
         readonly: true
 
+  - name: sponsors
+    label: Sponsors
+    type: file
+    path: data/sponsors.json
+    list: true
+    fields:
+      - name: name
+        label: Sponsor Name
+        type: string
+        required: true
+      - name: logo
+        label: Logo
+        type: image
+        required: true
+        options:
+          media: sponsor_logos
+      - name: url
+        label: Website URL
+        type: string
+        description: Optional. Link to the sponsor's website (e.g. https://www.janestreet.com/).
+
+  - name: social_links
+    label: Social Links
+    type: file
+    path: data/social_links.json
+    list: true
+    fields:
+      - name: name
+        label: Platform Name
+        type: string
+        required: true
+      - name: icon
+        label: Icon
+        type: image
+        required: true
+        options:
+          media: social_logos
+      - name: url
+        label: Profile URL
+        type: string
+        required: true
+
   - name: constitution
     label: Constitution
     type: file

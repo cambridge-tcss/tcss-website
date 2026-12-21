@@ -1,5 +1,8 @@
+import json
+import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -274,6 +277,89 @@ class TestPelicanConf(unittest.TestCase):
 
         self.assertFalse(hasattr(blog_post, "isupcoming"))
         self.assertFalse(hasattr(blog_post, "istoday"))
+
+    def test_load_sponsors_normalizes_paths_and_validates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sponsors_path = Path(tmpdir) / "sponsors.json"
+            sponsors_path.write_text(
+                json.dumps(
+                    [
+                        {
+                            "name": "Jane Street",
+                            "logo": "/static/sponsor_logos/jane_street.png",
+                            "url": "https://www.janestreet.com/",
+                        },
+                        {
+                            "name": "No URL Sponsor",
+                            "logo": "static/sponsor_logos/other.png",
+                            "url": "",
+                        },
+                        {"name": "   ", "logo": "/ignored.png", "url": ""},
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            loaded = pelicanconf.load_sponsors(sponsors_path)
+            self.assertEqual(
+                loaded,
+                [
+                    {
+                        "name": "Jane Street",
+                        "logo": "static/sponsor_logos/jane_street.png",
+                        "url": "https://www.janestreet.com/",
+                    },
+                    {
+                        "name": "No URL Sponsor",
+                        "logo": "static/sponsor_logos/other.png",
+                        "url": "",
+                    },
+                ],
+            )
+
+            sponsors_path.write_text(
+                json.dumps([{"name": "Broken", "logo": "", "url": ""}]),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                pelicanconf.load_sponsors(sponsors_path)
+
+    def test_load_social_links_normalizes_paths_and_validates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            social_path = Path(tmpdir) / "social_links.json"
+            social_path.write_text(
+                json.dumps(
+                    [
+                        {
+                            "name": "Instagram",
+                            "icon": "/static/social_logos/Instagram_Glyph_White.svg",
+                            "url": "https://www.instagram.com/trinscisoc/",
+                        }
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            loaded = pelicanconf.load_social_links(social_path)
+            self.assertEqual(
+                loaded,
+                [
+                    {
+                        "name": "Instagram",
+                        "icon": "static/social_logos/Instagram_Glyph_White.svg",
+                        "url": "https://www.instagram.com/trinscisoc/",
+                    }
+                ],
+            )
+
+            social_path.write_text(
+                json.dumps([{"name": "Broken", "icon": "/a.svg", "url": ""}]),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                pelicanconf.load_social_links(social_path)
+
+    def test_current_year_is_integer(self) -> None:
+        self.assertIsInstance(pelicanconf.CURRENT_YEAR, int)
+        self.assertGreaterEqual(pelicanconf.CURRENT_YEAR, 2026)
 
 
 if __name__ == "__main__":
