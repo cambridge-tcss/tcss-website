@@ -24,8 +24,16 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
         self.assertEqual(body, raw)
 
     def test_constitution_markdown_renders_expected_typst(self) -> None:
-        md_path = Path("content/documents/constitution.md")
-        typst_doc = markdown_to_typst_document(md_path.read_text(encoding="utf-8"))
+        sample_md = (
+            '---\ntitle: "Document A: Constitution"\n---\n'
+            "## 17 Dissolution\n\n"
+            "1. The Committee (including _ex officio_ members):\n"
+            "    - (a) may attend any meeting\n"
+            "    - A President,\n\n"
+            "1st Revision on 25 January 2014.\\\n"
+            "Adopted at the AGM.\n"
+        )
+        typst_doc = markdown_to_typst_document(sample_md)
         self.assertEqual(DEFAULT_OUTPUT.name, "TCSS constitution.pdf")
         self.assertIn('#set document(title: "TCSS constitution")', typst_doc)
         self.assertIn("#text(size: 20pt)[Document A: Constitution]", typst_doc)
