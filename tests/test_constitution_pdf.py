@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from scripts.build_constitution_pdf import (
+    DEFAULT_OUTPUT,
     build_pdf,
     markdown_to_typst_document,
     parse_frontmatter,
@@ -25,6 +26,8 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
     def test_constitution_markdown_renders_expected_typst(self) -> None:
         md_path = Path("content/documents/constitution.md")
         typst_doc = markdown_to_typst_document(md_path.read_text(encoding="utf-8"))
+        self.assertEqual(DEFAULT_OUTPUT.name, "TCSS constitution.pdf")
+        self.assertIn('#set document(title: "TCSS constitution")', typst_doc)
         self.assertIn("#text(size: 20pt)[Document A: Constitution]", typst_doc)
         self.assertIn("== 17 Dissolution", typst_doc)
         self.assertIn("_ex officio_", typst_doc)

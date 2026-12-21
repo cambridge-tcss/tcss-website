@@ -6,9 +6,11 @@ from pathlib import Path
 import typst
 
 DEFAULT_SOURCE = Path("content/documents/constitution.md")
-DEFAULT_OUTPUT = Path("output/static/documents/constitution.pdf")
+DEFAULT_OUTPUT = Path("output/static/documents/TCSS constitution.pdf")
+DOCUMENT_TITLE = "TCSS constitution"
 
-TYPST_PREAMBLE = """#set page(
+TYPST_PREAMBLE = f"""#set document(title: "{DOCUMENT_TITLE}")
+#set page(
   paper: "a4",
   margin: (top: 2.2cm, bottom: 2.4cm, left: 2.2cm, right: 2.2cm),
   numbering: "1",

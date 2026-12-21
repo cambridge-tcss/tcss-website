@@ -43,7 +43,7 @@ jobs:
         id: constitution-cache
         uses: actions/cache@v4
         with:
-          path: output/static/documents/constitution.pdf
+          path: output/static/documents/TCSS constitution.pdf
           key: constitution-pdf-${{ hashFiles('content/documents/constitution.md', 'scripts/build_constitution_pdf.py') }}
 
       - name: Build constitution PDF
