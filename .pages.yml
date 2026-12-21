@@ -104,7 +104,7 @@ content:
       - name: location
         label: Location (with Guide)
         type: reference
-        description: Optional. Select a venue here if it has a Location Guide (new Location Guides appear here automatically). To enter a custom venue instead, leave this blank and fill in "Custom location" below. If both are filled in, this selection takes precedence.
+        description: Select a venue here if the intended venue has a Location Guide (added Location Guides appear here automatically). If not, leave this blank and fill in "Custom location" below. If both are filled in, this selection takes precedence.
         options:
           collection: location_guides
           label: "{fields.title}"
@@ -113,7 +113,7 @@ content:
       - name: location_custom
         label: Custom location (if not listed above)
         type: string
-        description: Optional. Only used when "Location (with Guide)" above is left blank (e.g. "Babbage Lecture Theatre" or "The Eagle"). Leave blank if you selected a venue above.
+        description: Optional. For locations without Location Guide page on this website. Only used when "Location (with Guide)" above is left blank. Leave blank if you selected a venue above.
       - name: body
         label: Body
         type: rich-text
