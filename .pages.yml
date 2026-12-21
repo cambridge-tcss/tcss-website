@@ -66,6 +66,7 @@ content:
       - name: date
         label: Event date
         type: date
+        default: ""
         description: The date the event takes place (also used in the filename).
         required: true
         options:
