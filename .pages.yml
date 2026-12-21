@@ -132,8 +132,8 @@ content:
     type: collection
     path: content/blog
     filename:
-      template: "{fields.date}-{primary}.md"
-      field: create
+      template: "{fields.date}-{hour}{minute}{second}.md"
+      field: false
     view:
       fields: [title, date, status, author]
       primary: title
