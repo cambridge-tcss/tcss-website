@@ -5,7 +5,6 @@ date: 2026-11-20
 time: 18:30-19:30
 eventtype: Tour
 speaker: Nicolas Bell
-location: Other
 location_custom: Wren Library (Trinity College)
 note: Non-Trinity members should meet at the Great Gate on Trinity Street at 18:20
 ---
