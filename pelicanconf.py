@@ -30,10 +30,12 @@ def load_sponsors(sponsors_file=None):
     sponsors_file = Path(sponsors_file) if sponsors_file else Path(__file__).parent / "data" / "sponsors.json"
     entries = json.loads(sponsors_file.read_text(encoding="utf-8"))
     if not isinstance(entries, list):
-        raise ValueError(f"{sponsors_file} must contain a JSON list of sponsors")
+        raise TypeError(f"{sponsors_file} must contain a JSON list of sponsors")
 
     sponsors = []
     for index, entry in enumerate(entries, start=1):
+        if not isinstance(entry, dict):
+            raise TypeError(f"Sponsor #{index} in {sponsors_file} must be a JSON object")
         name = str(entry.get("name") or "").strip()
         if not name:
             continue
@@ -61,10 +63,14 @@ def load_social_links(social_links_file=None):
     )
     entries = json.loads(social_links_file.read_text(encoding="utf-8"))
     if not isinstance(entries, list):
-        raise ValueError(f"{social_links_file} must contain a JSON list of social links")
+        raise TypeError(f"{social_links_file} must contain a JSON list of social links")
 
     social_links = []
     for index, entry in enumerate(entries, start=1):
+        if not isinstance(entry, dict):
+            raise TypeError(
+                f"Social link #{index} in {social_links_file} must be a JSON object"
+            )
         name = str(entry.get("name") or "").strip()
         if not name:
             continue

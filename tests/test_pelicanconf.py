@@ -281,18 +281,21 @@ class TestPelicanConf(unittest.TestCase):
     def test_load_sponsors_normalizes_paths_and_validates(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             sponsors_path = Path(tmpdir) / "sponsors.json"
+            sponsors_path.write_text("[]", encoding="utf-8")
+            self.assertEqual(pelicanconf.load_sponsors(sponsors_path), [])
+
             sponsors_path.write_text(
                 json.dumps(
                     [
                         {
-                            "name": "Jane Street",
-                            "logo": "/static/sponsor_logos/jane_street.png",
-                            "url": "https://www.janestreet.com/",
+                            "name": "  Jane Street  ",
+                            "logo": "  /static/sponsor_logos/jane_street.png  ",
+                            "url": "  https://www.janestreet.com/  ",
                         },
                         {
                             "name": "No URL Sponsor",
                             "logo": "static/sponsor_logos/other.png",
-                            "url": "",
+                            "url": None,
                         },
                         {"name": "   ", "logo": "/ignored.png", "url": ""},
                     ]
@@ -316,8 +319,15 @@ class TestPelicanConf(unittest.TestCase):
                 ],
             )
 
+            for invalid_type_payload in ({"not": "a list"}, ["not-an-object"]):
+                sponsors_path.write_text(
+                    json.dumps(invalid_type_payload), encoding="utf-8"
+                )
+                with self.assertRaises(TypeError):
+                    pelicanconf.load_sponsors(sponsors_path)
+
             sponsors_path.write_text(
-                json.dumps([{"name": "Broken", "logo": "", "url": ""}]),
+                json.dumps([{"name": "Broken", "logo": "   ", "url": ""}]),
                 encoding="utf-8",
             )
             with self.assertRaises(ValueError):
@@ -326,14 +336,18 @@ class TestPelicanConf(unittest.TestCase):
     def test_load_social_links_normalizes_paths_and_validates(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             social_path = Path(tmpdir) / "social_links.json"
+            social_path.write_text("[]", encoding="utf-8")
+            self.assertEqual(pelicanconf.load_social_links(social_path), [])
+
             social_path.write_text(
                 json.dumps(
                     [
                         {
-                            "name": "Instagram",
-                            "icon": "/static/social_logos/Instagram_Glyph_White.svg",
-                            "url": "https://www.instagram.com/trinscisoc/",
-                        }
+                            "name": "  Instagram  ",
+                            "icon": "  /static/social_logos/Instagram_Glyph_White.svg  ",
+                            "url": "  https://www.instagram.com/trinscisoc/  ",
+                        },
+                        {"name": "   ", "icon": "/ignored.svg", "url": "https://x.com"},
                     ]
                 ),
                 encoding="utf-8",
@@ -350,12 +364,33 @@ class TestPelicanConf(unittest.TestCase):
                 ],
             )
 
-            social_path.write_text(
-                json.dumps([{"name": "Broken", "icon": "/a.svg", "url": ""}]),
-                encoding="utf-8",
+            for invalid_type_payload in ({"not": "a list"}, ["not-an-object"]):
+                social_path.write_text(
+                    json.dumps(invalid_type_payload), encoding="utf-8"
+                )
+                with self.assertRaises(TypeError):
+                    pelicanconf.load_social_links(social_path)
+
+            for invalid_value_payload in (
+                [{"name": "Broken", "icon": "/a.svg", "url": "   "}],
+                [{"name": "Broken", "icon": "   ", "url": "https://example.com"}],
+            ):
+                social_path.write_text(
+                    json.dumps(invalid_value_payload), encoding="utf-8"
+                )
+                with self.assertRaises(ValueError):
+                    pelicanconf.load_social_links(social_path)
+
+    def test_live_sponsors_and_social_links_assets_exist(self) -> None:
+        for sponsor in pelicanconf.SPONSORS:
+            self.assertFalse(sponsor["logo"].startswith("/"))
+            self.assertTrue((Path("content") / sponsor["logo"]).is_file(), sponsor["logo"])
+
+        for social_link in pelicanconf.SOCIAL_LINKS:
+            self.assertFalse(social_link["icon"].startswith("/"))
+            self.assertTrue(
+                (Path("content") / social_link["icon"]).is_file(), social_link["icon"]
             )
-            with self.assertRaises(ValueError):
-                pelicanconf.load_social_links(social_path)
 
     def test_current_year_is_integer(self) -> None:
         self.assertIsInstance(pelicanconf.CURRENT_YEAR, int)
