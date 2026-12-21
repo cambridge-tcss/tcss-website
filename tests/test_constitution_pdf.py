@@ -66,6 +66,14 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
         self.assertIn("\\[Section 2\\] for \\$100 \\@home and _italic_ or *bold*.", typst_doc)
         self.assertIn("2. Line one \\", typst_doc)
 
+        with tempfile.TemporaryDirectory() as tmpdir:
+            md_path = Path(tmpdir) / "special.md"
+            out_pdf = Path(tmpdir) / "special.pdf"
+            md_path.write_text(md, encoding="utf-8")
+            build_pdf(md_path, out_pdf)
+            self.assertTrue(out_pdf.exists())
+            self.assertTrue(out_pdf.read_bytes().startswith(b"%PDF-"))
+
     def test_build_pdf_produces_valid_pdf(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             out_pdf = Path(tmpdir) / "constitution.pdf"
