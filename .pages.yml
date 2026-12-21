@@ -101,6 +101,7 @@ content:
       - name: speaker
         label: Speaker
         type: string
+        description: leave blank if not applicable
       - name: location
         label: Location (with Guide)
         type: reference
