@@ -65,12 +65,15 @@ Use these commands when editing templates, styles, `pelicanconf.py`, or build sc
    python -m venv .venv
    .venv/bin/pip install -r requirements.txt
    ```
-2. **Preview the full site locally** (builds the Pelican site, compiles the Constitution PDF into `output/`, and serves it at `http://127.0.0.1:8000`):
+2. **Rapid local development** (auto-reloads at `http://localhost:8000` when templates or content change; note that the Constitution PDF is not compiled and will not be accessible in this mode):
+   ```bash
+   .venv/bin/pelican -lr content
+   ```
+3. **Full local preview** (builds the Pelican site, compiles the Constitution PDF into `output/`, and serves the complete site at `http://127.0.0.1:8000`):
    ```bash
    .venv/bin/python scripts/serve_local.py
    ```
-   *(For rapid template/content editing with auto-reload when you don't need the Constitution PDF rebuilt, you can also use `.venv/bin/pelican -lr content`.)*
-3. **Run the unit tests** (checks `pelicanconf.py` and the Constitution PDF builder):
+4. **Run the unit tests** (checks `pelicanconf.py` and the Constitution PDF builder):
    ```bash
    .venv/bin/python -m unittest discover -s tests -v
    ```
