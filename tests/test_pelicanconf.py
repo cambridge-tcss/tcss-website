@@ -116,6 +116,38 @@ class TestPelicanConf(unittest.TestCase):
         self.assertEqual(standard_instance.eventtype, "Talk")
         self.assertEqual(standard_instance.location, "Pfizer Lecture Theatre")
 
+        blank_location_instance = SimpleNamespace(
+            eventtype="Tour",
+            location="",
+            location_custom="  The Eagle  ",
+        )
+        pelicanconf.resolve_custom_fields(blank_location_instance)
+        self.assertEqual(blank_location_instance.location, "The Eagle")
+
+        missing_both_instance = SimpleNamespace(
+            eventtype="Social",
+            location="Other",
+            location_custom="   ",
+        )
+        pelicanconf.resolve_custom_fields(missing_both_instance)
+        self.assertEqual(missing_both_instance.location, "")
+
+        omitted_location_with_custom = SimpleNamespace(
+            eventtype="Other",
+            eventtype_custom=None,
+            location_custom="Babbage Lecture Theatre",
+        )
+        pelicanconf.resolve_custom_fields(omitted_location_with_custom)
+        self.assertEqual(omitted_location_with_custom.eventtype, "")
+        self.assertEqual(
+            omitted_location_with_custom.location, "Babbage Lecture Theatre"
+        )
+
+        non_event_instance = SimpleNamespace(title="About Us")
+        pelicanconf.resolve_custom_fields(non_event_instance)
+        self.assertFalse(hasattr(non_event_instance, "eventtype"))
+        self.assertEqual(non_event_instance.location, "")
+
     def test_link_related_blogs_matches_single_and_multiple_events(self) -> None:
         event_a = _make_article(
             "wren-tour", datetime(2026, 11, 20, tzinfo=UTC), "content/events/wren.md"

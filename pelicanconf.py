@@ -11,8 +11,11 @@ def resolve_custom_fields(instance):
             getattr(instance, "eventtype_custom", "") or ""
         ).strip()
 
-    if getattr(instance, "location", None) == "Other":
+    raw_location = str(getattr(instance, "location", "") or "").strip()
+    if not raw_location or raw_location == "Other":
         instance.location = str(getattr(instance, "location_custom", "") or "").strip()
+    else:
+        instance.location = raw_location
 
 
 signals.content_object_init.connect(resolve_custom_fields)

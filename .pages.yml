@@ -101,18 +101,18 @@ content:
         label: Speaker
         type: string
       - name: location
-        label: Location
-        type: select
-        description: Select a venue here if the event venue is listed in the dropdown menu (Options with location guides automatically link to their location guides), or choose "Other" to enter a custom venue below.
+        label: Location (with Guide)
+        type: reference
+        description: Optional. Select a venue here if it has a Location Guide (new Location Guides appear here automatically). To enter a custom venue instead, leave this blank and fill in "Custom location" below. If both are filled in, this selection takes precedence.
         options:
-          values:
-            - Winstanley Lecture Theatre
-            - Pfizer Lecture Theatre
-            - Other
+          collection: location_guides
+          label: "{fields.title}"
+          search: title
+          value: "{fields.title}"
       - name: location_custom
-        label: Custom location (if "Other" selected)
+        label: Custom location (if not listed above)
         type: string
-        description: Only fill this in when Location above is set to "Other" (e.g. "Babbage Lecture Theatre" or "The Eagle"). Leave blank otherwise.
+        description: Optional. Only used when "Location (with Guide)" above is left blank (e.g. "Babbage Lecture Theatre" or "The Eagle"). Leave blank if you selected a venue above.
       - name: body
         label: Body
         type: rich-text
