@@ -1,49 +1,76 @@
 # Trinity College Science Society (TCSS) Website
 
-This repository hosts the source code and content for the Trinity College Science Society website (since 2026). The site is built with [Pelican](https://getpelican.com/) and automatically compiled and deployed via GitHub Actions daily and whenever changes are saved in the CMS or pushed to `main`.
+This repository hosts the source code and content for the Trinity College Science Society website (since 2026). The site is built with [Pelican](https://getpelican.com/) and automatically compiled and deployed via GitHub Actions twice daily and whenever changes are saved in the CMS or pushed to `main`.
 
 ---
 
-## Editing Website Content (CMS)
+## Editing Website Content (Pages CMS)
 
-Committee members do not need to edit Markdown files manually or install local development tools. All events, blog posts, pages, and location guides are managed through **Pages CMS**:
+Committee members do not need to edit Markdown files on GitHub or install local development tools. All events, blog posts, pages, location guides, sponsors, and social links are managed through **Pages CMS**:
 
 1. **Request Access:** Ask the current webmaster or committee to invite your email address via the CMS collaborator settings (no GitHub account is required to edit content).
 2. **Open the Editor:** Go to `/admin` on the TCSS website (which redirects to [`app.pagescms.org`](https://app.pagescms.org)) and sign in with your invited email address.
 3. **Publish Changes:** Clicking **Save** in the CMS commits your changes directly to this repository and triggers a GitHub Actions build. Updates typically go live within 1–2 minutes.
 
 ### Content Sections
-* **Events (`content/events/`):** Manage talks, panels, socials, and other society events.
+
+* **Events (`content/events/`):** Manage talks, panels, socials, tours, and other society events.
   * **Status:** Set to `published` for the event to appear on the site, or `draft` to hide it.
-  * **Event date & time:** Enter dates in `YYYY-MM-DD` format and times in 24-hour format (e.g. `18:30-19:30`).
-  * **Event type & Location:** Choose from the dropdown menus (venues with location guides link automatically), or select **Other** and fill in the custom field directly below.
-  * **Event ID:** Optional. Set an arbitrary identifier (e.g. `quantum-talk-MT-2026`). Any blog post with a matching **Related event ID** will automatically be linked to from the event page.
-* **Blog posts (`content/blog/`):** Publish write-ups, recaps, and announcements, optionally linked to an event via **Related event ID**.
-* **Pages (`content/pages/`):** Edit core society pages. Routing fields (`Template`, `URL`, `Save as`) are locked to prevent broken links.
-* **Location Guides (`content/pages/location_guides/`):** Update venue directions and paste a Google Maps embed `src` URL into **Google Maps Embed URL** to display an interactive map at the bottom of the page.
+  * **Event date & time:** **Event date** starts blank so you must pick the actual date (`YYYY-MM-DD`). Enter **Event time** in 24-hour format (e.g. `18:30-19:30`).
+  * **Event type:** Choose from the dropdown, or select **Other** and fill in **Custom event type** below.
+  * **Location:** Select a venue in **Location (with Guide)** to link it to its Location Guide automatically (any newly added Location Guide appears here automatically). For venues without a guide, leave **Location (with Guide)** blank and fill in **Custom location** below. *(If both are filled in, the Location Guide selection takes precedence.)*
+* **Blog Posts (`content/blog/`):** Publish write-ups, recaps, and announcements.
+  * **Date:** **Date published** defaults to today's date.
+  * **Related Events:** Optional. Select one or more existing events from the searchable dropdown—links to this blog post will automatically appear on each selected event's page once both are published.
+* **Pages (`content/pages/`):** Edit core society pages (`About Us`, `Events`, `Blog`). `Title` and routing fields (`Template`, `URL`, `Save as`) are locked to prevent broken links; this also prevents the creation of new core pages, which should not occur casually.
+* **Location Guides (`content/pages/location_guides/`):** Create and update venue directions. Published guides appear automatically in the **Location (with Guide)** dropdown on events, and you can paste a Google Maps embed `src` URL into **Google Maps Embed URL** to display an interactive map at the bottom of the page.
+
+### Uploading Images
+
+* Pasting screenshots or images directly from the clipboard into the rich-text editor saves them with generic names (`image.png`, `image-1.png`, etc.). To keep descriptive filenames, save/rename the image on your computer first and insert it into body text by pressing `/` when editing and select 'Image'.
 
 ---
 
-## Sponsors
+## Sponsors & Social Media
 
-Edit `data/sponsors.csv` on GitHub to update the sponsors shown on the homepage:
-* Add one row per sponsor using the columns `name`, `logo_file_name`, and `website_url` (`website_url` may be left blank).
-* Upload each logo to `content/static/sponsor_logos/` (or via **Media → Sponsor Logos** in the CMS) and enter **only the filename** in the CSV (e.g. `jane_street.png`, not the folder path).
-* The sponsor section is hidden automatically when there are no sponsor rows.
+Both sections are managed directly in **Pages CMS**:
+
+* **Sponsors (`Sponsors` in Pages CMS):** Add, reorder, or remove sponsors shown on the homepage. Each entry has a **Sponsor Name**, **Logo** (use a dark or coloured logo if the background is transparent, as the site background is white), and an optional **Website URL**. The sponsors section is hidden automatically when empty.
+* **Social Links (`Social Links` in Pages CMS):** Add, reorder, or remove social icons shown in the site footer. Each entry has a **Platform Name**, **Icon** (use a light or white glyph if the background is transparent, as the footer is navy blue), and **Profile URL**. The social links section is hidden automatically when empty.
 
 ---
 
-## Social Media
+## Automated Maintenance
 
-Edit `data/social_links.csv` on GitHub to update the social media icons shown in the site footer:
-* Add one row per account using the columns `name`, `icon_file_name`, and `url`.
-* Upload each icon to `content/static/social_logos/` (or via **Media → Social Logos** in the CMS) and enter **only the filename** in the CSV.
-* The social media section is hidden automatically when there are no rows.
+* **Copyright year:** The footer copyright year updates automatically during builds.
+* **Constitution PDF:** Updating `content/documents/constitution.md` via `Constitution` in Pages CMS automatically recompiles and publishes `TCSS constitution.pdf` upon save.
 
 ---
 
 ## Annual Committee Handover
 
 When handing over website administration to the incoming committee:
+
 1. **Transfer GitHub Admin Access:** Add the incoming webmaster/president as an **Admin** (or Owner) of this GitHub repository under **Settings → Collaborators**.
 2. **Update CMS Collaborators:** Have an admin sign into [`app.pagescms.org`](https://app.pagescms.org) with GitHub, open **Collaborators** for this repository, invite the incoming committee's email addresses, and remove outgoing editors.
+
+---
+
+## Local Development (For Webmasters)
+
+Use these commands when editing templates, styles, `pelicanconf.py`, or build scripts locally before pushing to `main`:
+
+1. **First-time environment setup:**
+   ```bash
+   python -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   ```
+2. **Preview the full site locally** (builds the Pelican site, compiles the Constitution PDF into `output/`, and serves it at `http://127.0.0.1:8000`):
+   ```bash
+   .venv/bin/python scripts/serve_local.py
+   ```
+   *(For rapid template/content editing with auto-reload when you don't need the Constitution PDF rebuilt, you can also use `.venv/bin/pelican -lr content`.)*
+3. **Run the unit tests** (checks `pelicanconf.py` and the Constitution PDF builder):
+   ```bash
+   .venv/bin/python -m unittest discover -s tests -v
+   ```
