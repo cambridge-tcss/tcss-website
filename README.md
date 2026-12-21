@@ -9,7 +9,7 @@ This repository hosts the source code and content for the Trinity College Scienc
 Committee members do not need to edit Markdown files on GitHub or install local development tools. All events, blog posts, pages, location guides, sponsors, and social links are managed through **Pages CMS**:
 
 1. **Request Access:** Ask the current webmaster or committee to invite your email address via the CMS collaborator settings (no GitHub account is required to edit content).
-2. **Open the Editor:** Go to `tcss.soc.srcf.net/cms` (which redirects to [`app.pagescms.org`](https://app.pagescms.org)). Log in with your GitHub account if you are an admin of the website, or your email if you are an invited collaborator.
+2. **Open the Editor:** Go to [`tcss.soc.srcf.net/cms`](tcss.soc.srcf.net/cms) (which redirects to [`app.pagescms.org`](https://app.pagescms.org)). Log in with your GitHub account if you are an admin of the website, or your email if you are an invited collaborator.
 3. **Publish Changes:** Clicking **Save** in the CMS commits your changes directly to this repository and triggers a GitHub Actions build. Updates typically go live within 1–2 minutes.
 
 ### Content Sections
