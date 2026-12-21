@@ -149,9 +149,46 @@ def deduplicate_article_slugs(generator):
         seen.add(candidate)
 
 
+def _normalize_content_relpath(path_value):
+    """Normalize a repo-relative or content-relative path for matching."""
+    normalized = str(path_value or "").strip().replace("\\", "/").lstrip("/")
+    if normalized.startswith("content/"):
+        normalized = normalized.removeprefix("content/")
+    return normalized
+
+
+def link_related_blogs(generator):
+    """Attach matching published blog posts to each event's related_blogs list."""
+    events_by_path = {}
+    for article in generator.articles:
+        if str(article.category).lower() == "events":
+            article.related_blogs = []
+            relpath = _normalize_content_relpath(article.get_relative_source_path())
+            if relpath:
+                events_by_path[relpath] = article
+
+    for article in generator.articles:
+        if str(article.category).lower() != "blog":
+            continue
+        raw_refs = getattr(article, "related_events", None)
+        if not raw_refs:
+            continue
+        if isinstance(raw_refs, str):
+            raw_refs = [raw_refs]
+
+        for ref in raw_refs:
+            event = events_by_path.get(_normalize_content_relpath(ref))
+            if event is not None and article not in event.related_blogs:
+                event.related_blogs.append(article)
+
+    for event in events_by_path.values():
+        event.related_blogs.sort(key=_sort_key_for_slug_dedup, reverse=True)
+
+
 def register():
     signals.article_generator_finalized.connect(add_event_status)
     signals.article_generator_finalized.connect(deduplicate_article_slugs)
+    signals.article_generator_finalized.connect(link_related_blogs)
 
 
 register()
