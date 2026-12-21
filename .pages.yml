@@ -294,6 +294,7 @@ content:
         label: Logo
         type: image
         required: true
+        description: If using a transparent background, choose a dark or coloured logo so it remains clearly visible against the website's white background.
         options:
           media: sponsor_logos
       - name: url
@@ -315,6 +316,7 @@ content:
         label: Icon
         type: image
         required: true
+        description: If using a transparent background, choose a light or white glyph so it remains clearly visible against the footer's navy blue background.
         options:
           media: social_logos
       - name: url
