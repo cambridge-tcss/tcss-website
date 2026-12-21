@@ -1,6 +1,7 @@
 import unittest
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pelicanconf
 
@@ -172,6 +173,75 @@ class TestPelicanConf(unittest.TestCase):
         self.assertEqual(event_a.related_blogs, [blog_newer, blog_older])
         self.assertEqual(event_b.related_blogs, [blog_newer])
         self.assertEqual(event_unrelated.related_blogs, [])
+
+    def test_link_related_blogs_handles_string_duplicates_and_slashes(self) -> None:
+        event = _make_article(
+            "wren-tour", datetime(2026, 11, 20, tzinfo=UTC), "content/events/wren.md"
+        )
+        blog_string_ref = _make_article(
+            "recap-str",
+            datetime(2026, 11, 22, tzinfo=UTC),
+            "content/blog/recap-str.md",
+            category="blog",
+            related_events="/content/events/wren.md",
+        )
+        blog_dup_refs = _make_article(
+            "recap-dup",
+            datetime(2026, 11, 23, tzinfo=UTC),
+            "content/blog/recap-dup.md",
+            category="blog",
+            related_events=["content\\events\\wren.md", "events/wren.md"],
+        )
+
+        generator = SimpleNamespace(articles=[event, blog_string_ref, blog_dup_refs])
+        pelicanconf.link_related_blogs(generator)
+
+        self.assertEqual(event.related_blogs, [blog_dup_refs, blog_string_ref])
+
+    def test_add_event_status_sets_upcoming_and_today_flags(self) -> None:
+        fixed_now = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
+        past_event = _make_article(
+            "past", fixed_now - timedelta(days=1), "content/events/past.md"
+        )
+        today_event_naive = _make_article(
+            "today", datetime(2026, 11, 20, 0, 0), "content/events/today.md"
+        )
+        future_event = _make_article(
+            "future", fixed_now + timedelta(days=2), "content/events/future.md"
+        )
+        dateless_event = _make_article("nodate", None, "content/events/nodate.md")
+        blog_post = _make_article(
+            "blog", fixed_now, "content/blog/post.md", category="blog"
+        )
+
+        generator = SimpleNamespace(
+            articles=[
+                past_event,
+                today_event_naive,
+                future_event,
+                dateless_event,
+                blog_post,
+            ]
+        )
+
+        with patch.object(pelicanconf, "datetime", wraps=datetime) as mock_dt:
+            mock_dt.now.return_value = fixed_now
+            pelicanconf.add_event_status(generator)
+
+        self.assertFalse(past_event.isupcoming)
+        self.assertFalse(past_event.istoday)
+
+        self.assertTrue(today_event_naive.isupcoming)
+        self.assertTrue(today_event_naive.istoday)
+
+        self.assertTrue(future_event.isupcoming)
+        self.assertFalse(future_event.istoday)
+
+        self.assertFalse(dateless_event.isupcoming)
+        self.assertFalse(dateless_event.istoday)
+
+        self.assertFalse(hasattr(blog_post, "isupcoming"))
+        self.assertFalse(hasattr(blog_post, "istoday"))
 
 
 if __name__ == "__main__":
