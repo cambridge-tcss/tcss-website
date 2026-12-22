@@ -13,7 +13,7 @@
     {% for article in articles_page.object_list %}
       <article class="article-card">
         <h3>
-          {% if article.eventtype %}{{article.eventtype}}: {% endif %}
+          {% if article.eventtype %}{{ article.eventtype }}: {% endif %}
           <a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a>
         </h3>
         
@@ -25,7 +25,7 @@
             <span class="meta-sep">&bull;</span>
             <span class="speaker-name">Speaker: <em>{{ article.speaker }}</em></span>
           {% endif %}
-          {% if article.author and article.category.name|lower == 'blog' %}
+          {% if article.author and article.author|string|trim and article.category.name|lower == 'blog' %}
             <span class="meta-sep">&bull;</span>
             <span class="author">Author: <em>{{ article.author }}</em></span>
           {% endif %}
@@ -47,7 +47,7 @@
     <nav class="pagination-nav">
       <div class="pagination-links">
         {% if articles_page.has_previous() %}
-          <a href="{{ SITEURL }}/{{ articles_previous_page.url }}" class="page-prev">&larr; Newer Events</a>
+          <a href="{{ SITEURL }}/{{ articles_previous_page.url }}" class="page-prev">&larr; Newer Entries</a>
         {% endif %}
         
         <span class="page-number">
@@ -55,7 +55,7 @@
         </span>
 
         {% if articles_page.has_next() %}
-          <a href="{{ SITEURL }}/{{ articles_next_page.url }}" class="page-next">Older Events &rarr;</a>
+          <a href="{{ SITEURL }}/{{ articles_next_page.url }}" class="page-next">Older Entries &rarr;</a>
         {% endif %}
       </div>
     </nav>

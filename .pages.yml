@@ -181,33 +181,21 @@ content:
           search: title,speaker,date
           value: "{path}" 
 
-  - name: pages
-    label: Pages
-    type: collection
-    path: content/pages
-    subfolders: false
-    filename: "{primary}.md"
-    view:
-      fields: [title, status]
-      primary: title
-      sort: [title]
+  - name: about_us
+    label: About Us
+    type: file
+    path: content/pages/about.md
     fields:
       - name: title
         label: Title
         type: string
         required: true
-        readonly: true
-        description: Oi! Are you trying to add a new page to the menu bar? That is likely not necessary. Please contact an responsible adult to add a new page. If you are an irresponsible adult and need to add a new page, please find a competent webmaster.
+        hidden: true
       - name: status
         label: Status
-        type: select
+        type: string
         required: true
-        description: Set to published for it to show on the website.
-        default: draft
-        options:
-          values:
-            - draft
-            - published
+        hidden: true
       - name: summary
         label: Summary
         type: text
@@ -220,15 +208,15 @@ content:
       - name: template
         label: Template
         type: string
-        readonly: true
+        hidden: true
       - name: url
         label: URL
         type: string
-        readonly: true
+        hidden: true
       - name: save_as
         label: Save as
         type: string
-        readonly: true
+        hidden: true
 
   - name: location_guides
     label: Location Guides
@@ -267,18 +255,6 @@ content:
         label: Google Maps Embed URL
         type: string
         description: For displaying an interactive Google Maps embed at the bottom. Paste only the src URL from Google Maps (Share → Embed a map), e.g. https://www.google.com/maps/embed?pb=...
-      - name: template
-        label: Template
-        type: string
-        readonly: true
-      - name: url
-        label: URL
-        type: string
-        readonly: true
-      - name: save_as
-        label: Save as
-        type: string
-        readonly: true
 
   - name: sponsors
     label: Sponsors
@@ -333,7 +309,7 @@ content:
         label: Title
         type: string
         required: true
-        readonly: true
+        hidden: true
       - name: body
         label: Body
         type: rich-text

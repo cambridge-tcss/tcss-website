@@ -16,7 +16,7 @@
           <time datetime="{{ article.date.isoformat() }}">
             {{ article.date.strftime('%d %B %Y') }}
           </time>
-          {% if article.author %}
+          {% if article.author and article.author|string|trim %}
             — By <em> {{ article.author }}</em>
           {% endif %}
         </p>

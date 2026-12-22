@@ -82,6 +82,39 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
             self.assertTrue(out_pdf.exists())
             self.assertTrue(out_pdf.read_bytes().startswith(b"%PDF-"))
 
+    def test_adversarial_markdown_and_typst_edge_cases_compile(self) -> None:
+        md = (
+            '---\ntitle: "Constitution: [Draft] & #2"\n---\n'
+            "#### 4th Level Heading\n\n"
+            "> Quoted clause with // slash and `unbalanced backtick\n\n"
+            "---\n\n"
+            "1. Visit [TCSS](https://tcss.soc.srcf.net/path_(1)) or <https://example.com>.\n"
+            "    - (a) Check https://example.com//foo and /* comment */ and `code`.\n"
+            "    - (b) Math 2 * 3 * 4, foo_bar_baz, ***bold italic***, **a _b_**, *x ***y*** z*.\n"
+            "    - (c) Stray delimiters [unclosed ]unopened `tick ~tilde =eq +plus \\*esc\\* <tag>.\n"
+            "    1. Nested ordered item\n\n"
+            "= Leading equals\n"
+            "/ Term: not a Typst term list\n"
+            "Line one<br>Line two\n\n"
+            "```\n#raw(block)\n```\n"
+        )
+        typst_doc = markdown_to_typst_document(md)
+        self.assertIn('#link("https://tcss.soc.srcf.net/path_(1)")[TCSS]', typst_doc)
+        self.assertIn('#link("https://example.com")[https:\\/\\/example.com]', typst_doc)
+        self.assertIn("2 \\* 3 \\* 4", typst_doc)
+        self.assertIn("foo\\_bar\\_baz", typst_doc)
+        self.assertIn("*_bold italic_*", typst_doc)
+        self.assertIn("*a _b_*", typst_doc)
+        self.assertIn("Line one#linebreak()Line two", typst_doc)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            md_path = Path(tmpdir) / "adversarial.md"
+            out_pdf = Path(tmpdir) / "adversarial.pdf"
+            md_path.write_text(md, encoding="utf-8")
+            build_pdf(md_path, out_pdf)
+            self.assertTrue(out_pdf.exists())
+            self.assertTrue(out_pdf.read_bytes().startswith(b"%PDF-"))
+
     def test_build_pdf_produces_valid_pdf(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             out_pdf = Path(tmpdir) / "constitution.pdf"

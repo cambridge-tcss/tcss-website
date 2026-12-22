@@ -151,6 +151,34 @@ class TestPelicanConf(unittest.TestCase):
         self.assertFalse(hasattr(non_event_instance, "eventtype"))
         self.assertEqual(non_event_instance.location, "")
 
+        whitespace_eventtype_instance = SimpleNamespace(
+            eventtype="Other",
+            eventtype_custom="   ",
+            location="",
+            location_custom="",
+        )
+        pelicanconf.resolve_custom_fields(whitespace_eventtype_instance)
+        self.assertEqual(whitespace_eventtype_instance.eventtype, "")
+
+        blank_author_instance = SimpleNamespace(
+            author="",
+            authors=[""],
+        )
+        pelicanconf.resolve_custom_fields(blank_author_instance)
+        self.assertFalse(hasattr(blank_author_instance, "author"))
+        self.assertEqual(blank_author_instance.authors, [])
+
+        real_author_instance = SimpleNamespace(
+            author="Jane Doe",
+            authors=["Jane Doe"],
+        )
+        pelicanconf.resolve_custom_fields(real_author_instance)
+        self.assertEqual(real_author_instance.author, "Jane Doe")
+        self.assertEqual(real_author_instance.authors, ["Jane Doe"])
+
+    def test_default_author_is_none(self) -> None:
+        self.assertIsNone(pelicanconf.AUTHOR)
+
     def test_link_related_blogs_matches_single_and_multiple_events(self) -> None:
         event_a = _make_article(
             "wren-tour", datetime(2026, 11, 20, tzinfo=UTC), "content/events/wren.md"

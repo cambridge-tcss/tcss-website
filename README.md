@@ -22,7 +22,7 @@ Committee members do not need to edit Markdown files on GitHub or install local 
 * **Blog Posts (`content/blog/`):** Publish write-ups, recaps, and announcements.
   * **Date:** **Date published** defaults to today's date.
   * **Related Events:** Optional. Select one or more existing events from the searchable dropdown—links to this blog post will automatically appear on each selected event's page once both are published.
-* **Pages (`content/pages/`):** Edit core society pages (`About Us`, `Events`, `Blog`). `Title` and routing fields (`Template`, `URL`, `Save as`) are locked to prevent broken links; this also prevents the creation of new core pages, which should not occur casually.
+* **About Us (`content/pages/about.md`):** Edit the society overview, committee list, contact details, and constitution link. Core index pages (`Events`, `Blog`) and internal routing/status fields are locked or hidden from the CMS to prevent accidental broken navigation links.
 * **Location Guides (`content/pages/location_guides/`):** Create and update venue directions. Published guides appear automatically in the **Location (with Guide)** dropdown on events, and you can paste a Google Maps embed `src` URL into **Google Maps Embed URL** to display an interactive map at the bottom of the page.
 
 ### Uploading Images

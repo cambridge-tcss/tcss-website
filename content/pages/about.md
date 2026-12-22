@@ -6,7 +6,7 @@ summary: >-
   of social events such as quizzes, formal swaps, and our popular annual garden
   party.
 template: page
-url: about-us/
+url: pages/about-us.html
 save_as: pages/about-us.html
 ---
 ![TCSS-about-page-banner](/static/images/About-page-banner.png)

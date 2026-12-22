@@ -2,9 +2,9 @@
 
 {% block content %}
   <article class="event-detail">
-    <h2 class = "page-title">{% if article.category.name|lower == 'events' %}{{article.eventtype}}: {% endif %}{{ article.title }}</h2>
+    <h2 class = "page-title">{% if article.category.name|lower == 'events' and article.eventtype %}{{ article.eventtype }}: {% endif %}{{ article.title }}</h2>
 
-    <div class="event-meta">
+    <ul class="event-meta">
       <!-- Date is standard, but good to keep wrapped cleanly -->
       {% if article.date %}
         <li><strong>Date:</strong> {{ article.date.strftime('%d %B %Y') }}</li>
@@ -29,10 +29,10 @@
 
       {% if article.note %}<li><strong>Note:</strong> {{ article.note }}</li>{% endif %}
 
-      {% if article.author and article.category.name|lower == 'blog'%}
+      {% if article.author and article.author|string|trim and article.category.name|lower == 'blog' %}
         <li><strong>Author:</strong> {{ article.author }}</li>
       {% endif %}
-    </div>
+    </ul>
 
     <div class="event-content">
       {{ article.content }}

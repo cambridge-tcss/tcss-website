@@ -6,16 +6,25 @@ from pelican import signals
 
 
 def resolve_custom_fields(instance):
-    if getattr(instance, "eventtype", None) == "Other":
+    raw_eventtype = getattr(instance, "eventtype", None)
+    if raw_eventtype == "Other":
         instance.eventtype = str(
             getattr(instance, "eventtype_custom", "") or ""
         ).strip()
+    elif raw_eventtype is not None:
+        instance.eventtype = str(raw_eventtype).strip()
 
     raw_location = str(getattr(instance, "location", "") or "").strip()
     if not raw_location or raw_location == "Other":
         instance.location = str(getattr(instance, "location_custom", "") or "").strip()
     else:
         instance.location = raw_location
+
+    author = getattr(instance, "author", None)
+    if author is not None and not str(author).strip():
+        delattr(instance, "author")
+        if hasattr(instance, "authors"):
+            instance.authors = []
 
 
 signals.content_object_init.connect(resolve_custom_fields)
@@ -195,7 +204,7 @@ def register():
 
 register()
 
-AUTHOR = "Max Lian"
+AUTHOR = None
 SITENAME = "Trinity College Science Society"
 SITEURL = ""
 CURRENT_YEAR = datetime.now(UTC).year
