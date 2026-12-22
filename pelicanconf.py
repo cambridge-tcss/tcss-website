@@ -36,7 +36,11 @@ def _normalize_media_path(raw_path):
 
 
 def load_sponsors(sponsors_file=None):
-    sponsors_file = Path(sponsors_file) if sponsors_file else Path(__file__).parent / "data" / "sponsors.json"
+    sponsors_file = (
+        Path(sponsors_file)
+        if sponsors_file
+        else Path(__file__).parent / "data" / "sponsors.json"
+    )
     entries = json.loads(sponsors_file.read_text(encoding="utf-8"))
     if not isinstance(entries, list):
         raise TypeError(f"{sponsors_file} must contain a JSON list of sponsors")
@@ -44,7 +48,9 @@ def load_sponsors(sponsors_file=None):
     sponsors = []
     for index, entry in enumerate(entries, start=1):
         if not isinstance(entry, dict):
-            raise TypeError(f"Sponsor #{index} in {sponsors_file} must be a JSON object")
+            raise TypeError(
+                f"Sponsor #{index} in {sponsors_file} must be a JSON object"
+            )
         name = str(entry.get("name") or "").strip()
         if not name:
             continue
@@ -86,11 +92,15 @@ def load_social_links(social_links_file=None):
 
         url = str(entry.get("url") or "").strip()
         if not url:
-            raise ValueError(f"Missing url for social link #{index} in {social_links_file}")
+            raise ValueError(
+                f"Missing url for social link #{index} in {social_links_file}"
+            )
 
         icon = _normalize_media_path(entry.get("icon"))
         if not icon:
-            raise ValueError(f"Missing icon for social link #{index} in {social_links_file}")
+            raise ValueError(
+                f"Missing icon for social link #{index} in {social_links_file}"
+            )
 
         social_links.append(
             {
@@ -206,6 +216,10 @@ register()
 
 AUTHOR = None
 SITENAME = "Trinity College Science Society"
+SITEDESCRIPTION = (
+    "Trinity College Science Society (TCSS), Cambridge's most active student "
+    "science society, hosting weekly speaker talks, panels, quizzes, and socials."
+)
 SITEURL = ""
 CURRENT_YEAR = datetime.now(UTC).year
 SPONSORS = load_sponsors()

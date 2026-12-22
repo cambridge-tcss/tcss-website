@@ -3,9 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
+  {% set raw_meta_desc = page.summary if (page and page.summary) else (article.summary if (article and article.summary) else SITEDESCRIPTION|default('', true)) %}
+  {% set meta_desc = (raw_meta_desc|default('', true)|striptags|replace('\r', ' ')|replace('\n', ' ')|trim) %}
+  {% set meta_title %}{% if page %}{{ page.title }} | {% elif article %}{{ article.title }} | {% elif category %}{{ category.name|capitalize }} | {% endif %}{{ SITENAME }}{% endset %}
+
   <!-- Title Block -->
   <title>{% block title %}{% if page %}{{ page.title }} | {% elif article %}{{ article.title }} | {% endif %}{% endblock %}{{ SITENAME }}</title>
+  {% if meta_desc %}
+  <meta name="description" content="{{ meta_desc|forceescape }}">
+  {% endif %}
+  <meta property="og:title" content="{{ meta_title|striptags|trim|forceescape }}">
+  {% if meta_desc %}
+  <meta property="og:description" content="{{ meta_desc|forceescape }}">
+  {% endif %}
+  <meta property="og:type" content="{{ 'article' if article else 'website' }}">
 
   <!-- CSS Link -->
   <link rel="stylesheet" href="{{ SITEURL }}/theme/css/style.css">
