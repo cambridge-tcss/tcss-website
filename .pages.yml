@@ -75,7 +75,7 @@ content:
       - name: time
         label: Event time
         type: string
-        description: e.g. 18:30-19:30 (Use 24-hour format, no AM/PM)
+        description: e.g. 18:30-19:30, or 19:00 onwards if end time is open-ended (use 24-hour format, no AM/PM)
       - name: eventtype
         label: Event type
         type: select
@@ -105,10 +105,10 @@ content:
       - name: location
         label: Location (with Guide)
         type: reference
-        description: Select a venue here if the intended venue has a Location Guide on this website (added Location Guides appear here automatically). If not, leave this blank and fill in "Custom location" below. If both are filled in, this selection takes precedence.
+        description: Select a venue here if the intended venue has a Location Guide on this website (added Location Guides appear here automatically; draft guides are marked "(draft)" and show as plain text without a link until published). If not, leave this blank and fill in "Custom location" below. If both are filled in, this selection takes precedence.
         options:
           collection: location_guides
-          label: "{fields.title}"
+          label: "{fields.title} ({fields.status})"
           search: title
           value: "{fields.title}"
       - name: location_custom
@@ -165,6 +165,7 @@ content:
       - name: author
         label: Author
         type: string
+        description: Optional. Leave blank if no individual author should be shown.
       - name: body
         label: Body
         type: rich-text
@@ -177,7 +178,7 @@ content:
         options:
           collection: events
           multiple: true
-          label: "{fields.date} — {fields.title}"
+          label: "{fields.date} — {fields.title} ({fields.status})"
           search: title,speaker,date
           value: "{path}" 
 
@@ -254,7 +255,7 @@ content:
       - name: map_embed
         label: Google Maps Embed URL
         type: string
-        description: For displaying an interactive Google Maps embed at the bottom. Paste only the src URL from Google Maps (Share → Embed a map), e.g. https://www.google.com/maps/embed?pb=...
+        description: Optional. To display an interactive Google Maps embed at the bottom, click Share → Embed a map → Copy HTML in Google Maps, then paste ONLY the URL inside src="..." (not the full <iframe> code), e.g. https://www.google.com/maps/embed?pb=...
 
   - name: sponsors
     label: Sponsors
@@ -313,3 +314,4 @@ content:
       - name: body
         label: Body
         type: rich-text
+        description: Saving rebuilds the downloadable TCSS constitution.pdf on the About Us page (usually live within 1–2 minutes).

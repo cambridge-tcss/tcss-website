@@ -102,7 +102,7 @@ main {
   align-items: center;
 }
 
-nav ul {
+.site-header nav ul {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -112,7 +112,7 @@ nav ul {
   padding: 0;
 }
 
-nav a {
+.site-header nav a {
   display: inline-flex;
   align-items: center;
   color: #cbd5e1;
@@ -124,12 +124,12 @@ nav a {
   transition: all var(--transition-fast);
 }
 
-nav a:hover {
+.site-header nav a:hover {
   color: var(--color-white);
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-nav a.active {
+.site-header nav a.active {
   color: var(--color-white);
   background-color: var(--color-accent);
 }
@@ -142,7 +142,7 @@ nav a.active {
     align-items: flex-start;
   }
 
-  nav ul {
+  .site-header nav ul {
     width: 100%;
     justify-content: flex-start;
     flex-wrap: wrap;
@@ -600,6 +600,42 @@ so the gap below the page title on location guide page looks consistent */
 .article-card--summary p {
   text-align: justify;
   margin-bottom: 0;
+}
+
+/* Omit inline body images from card summary excerpts */
+.summary img,
+.article-card--summary img,
+.summary p:empty,
+.article-card--summary p:empty {
+  display: none;
+}
+
+/* Category Archive Pagination */
+.pagination-nav {
+  margin-top: 2rem;
+}
+
+.pagination-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.pagination-links a:link,
+.pagination-links a:visited {
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.pagination-links a:hover {
+  color: var(--color-accent-hover);
+}
+
+.page-number {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
 }
 
 

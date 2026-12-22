@@ -6,7 +6,7 @@ This repository hosts the source code and content for the Trinity College Scienc
 
 ## Editing Website Content (Pages CMS)
 
-Committee members do not need to edit Markdown files on GitHub or install local development tools. All events, blog posts, pages, location guides, sponsors, and social links are managed through **Pages CMS**:
+Committee members do not need to edit Markdown files on GitHub or install local development tools. Events, blog posts, the About Us page, location guides, the constitution, sponsors, and social links are all managed through **Pages CMS**:
 
 1. **Request Access:** Ask the current webmaster or committee to invite your email address via the CMS collaborator settings (no GitHub account is required to edit content).
 2. **Open the Editor:** Go to `tcss.soc.srcf.net/cms` (which redirects to [`app.pagescms.org`](https://app.pagescms.org)). Log in with your GitHub account if you are an admin of the website, or your email if you are an invited collaborator.
@@ -16,18 +16,21 @@ Committee members do not need to edit Markdown files on GitHub or install local 
 
 * **Events (`content/events/`):** Manage talks, panels, socials, tours, and other society events.
   * **Status:** Set to `published` for the event to appear on the site, or `draft` to hide it.
-  * **Event date & time:** **Event date** starts blank so you must pick the actual date (`YYYY-MM-DD`). Enter **Event time** in 24-hour format (e.g. `18:30-19:30`).
+  * **Event date & time:** **Event date** starts blank so you must pick the actual date (`YYYY-MM-DD`). Enter **Event time** in 24-hour format (e.g. `18:30-19:30`, or `19:00 onwards` if the end time is open-ended).
   * **Event type:** Choose from the dropdown, or select **Other** and fill in **Custom event type** below.
-  * **Location:** This website hosts guides for some commonly used venues (such as Winstanley Lecture Theatre). Select a venue in **Location (with Guide)** to display it in the event metadata with an automatic link to its Location Guide (any newly added Location Guide appears here automatically). For venues without a guide, leave **Location (with Guide)** blank and fill in **Custom location** below. *(If both are filled in, the Location Guide selection takes precedence.)*
+  * **Location:** This website hosts guides for commonly used venues (such as Winstanley Lecture Theatre). Select a venue in **Location (with Guide)** to link it automatically to its Location Guide (guides still set to `draft` appear as `(draft)` and display as plain text without a link until published). For venues without a guide, leave **Location (with Guide)** blank and fill in **Custom location** below. *(If both are filled in, the Location Guide selection takes precedence.)*
 * **Blog Posts (`content/blog/`):** Publish write-ups, recaps, and announcements.
   * **Date:** **Date published** defaults to today's date.
-  * **Related Events:** Optional. Select one or more existing events from the searchable dropdown—links to this blog post will automatically appear on each selected event's page once both are published.
-* **About Us (`content/pages/about.md`):** Edit the society overview, committee list, contact details, and constitution link. Core index pages (`Events`, `Blog`) and internal routing/status fields are locked or hidden from the CMS to prevent accidental broken navigation links.
-* **Location Guides (`content/pages/location_guides/`):** Create and update venue directions. Published guides appear automatically in the **Location (with Guide)** dropdown on events, and you can paste a Google Maps embed `src` URL into **Google Maps Embed URL** to display an interactive map at the bottom of the page.
+  * **Author:** Optional—leave blank if no individual byline should be shown.
+  * **Related Events:** Optional. Select one or more existing events from the searchable dropdown (events still in `draft` are marked `(draft)`)—links to this blog post will automatically appear on each selected event's page once both are published.
+* **About Us (`content/pages/about.md`):** Edit the society overview, committee list, contact details, and search/preview summary (leave the Constitution download link at the bottom intact).
+* **Location Guides (`content/pages/location_guides/`):** Create and update venue directions. Published guides link automatically when chosen in **Location (with Guide)** on events. To show an interactive map at the bottom, click **Share → Embed a map → Copy HTML** in Google Maps and paste only the URL inside `src="..."` into **Google Maps Embed URL** (not the full `<iframe>` HTML).
+* **Constitution (`content/documents/constitution.md`):** Edit the Society Constitution in the rich-text editor (keep section headings formatted as headings, main clauses as numbered lists, and sub-clauses like `(a)` or `(i)` as nested bullet items). Saving triggers an automatic rebuild of `TCSS constitution.pdf` (see **Automated Maintenance** below).
 
-### Uploading Images
+### Adding & Uploading Images
 
-* Pasting screenshots or images directly from the clipboard into the rich-text editor saves them with generic names (`image.png`, `image-1.png`, etc.) in an appropriate media folder. This should not cause problem for usage unless someone tries to upload a file with filenames that already exists in the folder. To keep descriptive filenames, save/rename the image on your computer first and insert it into body text by pressing `/` when editing and select 'Image'.
+* **Inserting images into body text** (*Events*, *Blog Posts*, *About Us*, *Location Guides*): Pasting screenshots or images directly from the clipboard uploads them into the section's media folder with generic names (`image.png`, `image-1.png`, etc.). To keep descriptive filenames—or avoid colliding with an existing filename—save/rename the image on your computer first and insert it by pressing `/` in the editor and choosing **Image**.
+* **Uploading media directly:** You can also upload images via the **Media** folders in the sidebar, or directly when picking a logo or icon in **Sponsors** and **Social Links**.
 
 ---
 
@@ -43,7 +46,7 @@ Both sections are managed directly in **Pages CMS**:
 ## Automated Maintenance
 
 * **Copyright year:** The footer copyright year updates automatically during builds.
-* **Constitution PDF:** Updating `content/documents/constitution.md` via `Constitution` in Pages CMS automatically recompiles and publishes `TCSS constitution.pdf` upon save.
+* **Constitution PDF:** Updating the Constitution via **Constitution** in Pages CMS automatically recompiles `TCSS constitution.pdf`; the latest PDF will be available to download from the **About Us** page 1–2 minutes after saving.
 
 ---
 
@@ -58,14 +61,14 @@ When handing over website administration to the incoming committee:
 
 ## Local Development (For Webmasters)
 
-Use these commands when editing templates, styles, `pelicanconf.py`, or build scripts locally before pushing to `main`:
+Useful commands when working locally on templates, styles, `pelicanconf.py`, or build scripts (use the local preview servers freely while experimenting, and run the unit tests before pushing changes to `main`):
 
 1. **First-time environment setup:**
    ```bash
    python -m venv .venv
    .venv/bin/pip install -r requirements.txt
    ```
-2. **Rapid local development** (auto-reloads at `http://localhost:8000` when templates or content change; note that the Constitution PDF is not compiled and will not be accessible in this mode):
+2. **Rapid local development** (auto-reloads at `http://127.0.0.1:8000` when templates or content change; note that the Constitution PDF is not compiled and will not be accessible in this mode):
    ```bash
    .venv/bin/pelican -lr content
    ```
