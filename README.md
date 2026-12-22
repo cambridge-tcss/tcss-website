@@ -18,7 +18,7 @@ Committee members do not need to edit Markdown files on GitHub or install local 
   * **Status:** Set to `published` for the event to appear on the site, or `draft` to hide it.
   * **Event date & time:** **Event date** starts blank so you must pick the actual date (`YYYY-MM-DD`). Enter **Event time** in 24-hour format (e.g. `18:30-19:30`).
   * **Event type:** Choose from the dropdown, or select **Other** and fill in **Custom event type** below.
-  * **Location:** Select a venue in **Location (with Guide)** to link it to its Location Guide automatically (any newly added Location Guide appears here automatically). For venues without a guide, leave **Location (with Guide)** blank and fill in **Custom location** below. *(If both are filled in, the Location Guide selection takes precedence.)*
+  * **Location:** This website hosts guides for some commonly used venues (such as Winstanley Lecture Theatre). Select a venue in **Location (with Guide)** to display it in the event metadata with an automatic link to its Location Guide (any newly added Location Guide appears here automatically). For venues without a guide, leave **Location (with Guide)** blank and fill in **Custom location** below. *(If both are filled in, the Location Guide selection takes precedence.)*
 * **Blog Posts (`content/blog/`):** Publish write-ups, recaps, and announcements.
   * **Date:** **Date published** defaults to today's date.
   * **Related Events:** Optional. Select one or more existing events from the searchable dropdown—links to this blog post will automatically appear on each selected event's page once both are published.
