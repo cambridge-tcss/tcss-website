@@ -8,20 +8,15 @@ media:
     output: /static/images
     categories: [image]
   - name: event_media
-    label: Event Media
+    label: Event Post Media
     input: content/static/event_media
     output: /static/event_media
     categories: [image]
   - name: blog_media
-    label: Blog Media
+    label: Blog Post Media
     input: content/static/blog_media
     output: /static/blog_media
     categories: [image]
-  - name: documents
-    label: Documents
-    input: content/static/documents
-    output: /static/documents
-    categories: [document]
   - name: social_logos
     label: Social Logos
     input: content/static/social_logos
