@@ -7,7 +7,7 @@ function updateEventCardObserver() {
     eventCardObserver = undefined;
   }
 
-  const eventCards = document.querySelectorAll(".event-card");
+  const eventCards = document.querySelectorAll(".event-card, .blog-summary-card");
   if (!mobileViewport.matches || !("IntersectionObserver" in window)) {
     eventCards.forEach((card) => card.classList.remove("animated"));
     return;

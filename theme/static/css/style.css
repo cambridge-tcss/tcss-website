@@ -386,7 +386,12 @@ so the gap below the page title on location guide page looks consistent */
 }
 
 .sponsor-list__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  font-weight: 600;
+  color: var(--color-text-main);
 }
 
 .sponsor-list__item a {
@@ -438,7 +443,8 @@ so the gap below the page title on location guide page looks consistent */
    ========================================================================== */
 
 /* Shared list layout */
-.event-list {
+.event-list,
+.blog-feed {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -452,20 +458,35 @@ so the gap below the page title on location guide page looks consistent */
   margin-bottom: 0.3rem;
 }
 
-.event-card .summary {
+.event-card .summary,
+.blog-summary-card .summary {
   text-align: justify;
 }
 
-/* Upcoming event card */
-.event-card--upcoming {
+.blog-summary-card .blog-meta {
+  margin-bottom: 0.5rem;
+}
+
+.blog-summary-card .summary p:last-child {
+  margin-bottom: 0.5rem;
+}
+
+.blog-summary-card .read-more {
+  margin-bottom: 0;
+}
+
+/* Upcoming event & blog cards */
+.event-card--upcoming,
+.blog-summary-card {
   position: relative;
   padding: 0.4rem 0 0.75rem 1.25rem;
   /* NO border-left here! The text container stays 100% static */
   width: 100%;
 }
 
-/* Bracket styling for upcoming cards (icl. the upper arm of bracket) */
-.event-card--upcoming::before {
+/* Bracket styling for upcoming & blog cards (incl. the upper arm of bracket) */
+.event-card--upcoming::before,
+.blog-summary-card::before {
   content: "";
   position: absolute;
   top: 0;
@@ -478,7 +499,8 @@ so the gap below the page title on location guide page looks consistent */
   transition: border-color 0.2s ease, transform 0.2s ease; /* Smoothly animates color and movement without touching the text */
 }
 /* Complete the bracket with a bottom arm */
-.event-card--upcoming::after {
+.event-card--upcoming::after,
+.blog-summary-card::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -491,7 +513,9 @@ so the gap below the page title on location guide page looks consistent */
 @media (min-width: 769px) {
   /* Shift the entire bracket slightly outward and change color on hover. */
   .event-card--upcoming:hover::before,
-  .event-card--upcoming:hover::after {
+  .event-card--upcoming:hover::after,
+  .blog-summary-card:hover::before,
+  .blog-summary-card:hover::after {
     border-color: var(--color-accent);
     transform: translateX(-0.30rem);
   }
@@ -499,12 +523,16 @@ so the gap below the page title on location guide page looks consistent */
 
 @media (max-width: 768px) {
   .event-card--upcoming::before,
-  .event-card--upcoming::after {
+  .event-card--upcoming::after,
+  .blog-summary-card::before,
+  .blog-summary-card::after {
     transition: border-color 0.4s ease, transform 0.4s ease;
   }
 
   .event-card--upcoming.animated::before,
-  .event-card--upcoming.animated::after {
+  .event-card--upcoming.animated::after,
+  .blog-summary-card.animated::before,
+  .blog-summary-card.animated::after {
     border-color: var(--color-accent);
     transform: translateX(-0.30rem);
   }
@@ -518,19 +546,22 @@ so the gap below the page title on location guide page looks consistent */
 }
 
 /* Card Typography & Links */
-.event-card--upcoming h3 {
+.event-card--upcoming h3,
+.blog-summary-card h3 {
   margin-top: 0;
   margin-bottom: 0.5rem;
   font-size: 1.2rem;
 }
 
-.event-card--upcoming h3 a {
+.event-card--upcoming h3 a,
+.blog-summary-card h3 a {
   color: var(--color-accent);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
-.event-card--upcoming h3 a:hover {
+.event-card--upcoming h3 a:hover,
+.blog-summary-card h3 a:hover {
   color: var(--color-accent-hover);
 }
 
@@ -651,13 +682,16 @@ so the gap below the page title on location guide page looks consistent */
     text-align: left;
   }
 
-  /* Reduce left padding on bracketed event cards to save screen real estate */
-  .event-card--upcoming {
+  /* Reduce left padding on bracketed cards to save screen real estate */
+  .event-card--upcoming,
+  .blog-summary-card {
     padding-left: 0.85rem;
   }
 
   .event-card--upcoming::before,
-  .event-card--upcoming::after {
+  .event-card--upcoming::after,
+  .blog-summary-card::before,
+  .blog-summary-card::after {
     width: 0.35rem; /* Slightly shorten bracket arms on mobile */
   }
 
@@ -671,7 +705,8 @@ so the gap below the page title on location guide page looks consistent */
 /* Small Mobile Screens (480px and below) */
 @media (max-width: 30rem) {
   .event-card h3,
-  .article-card h3 {
+  .article-card h3,
+  .blog-summary-card h3 {
     font-size: 1.15rem; /* Adjust title scaling so long talk names don't wrap awkwardly */
   }
 }

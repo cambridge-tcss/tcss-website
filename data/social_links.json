@@ -3,5 +3,10 @@
     "name": "Instagram",
     "icon": "/static/social_logos/Instagram_Glyph_White.svg",
     "url": "https://www.instagram.com/trinscisoc/"
+  },
+  {
+    "name": "GitHub",
+    "icon": "/static/social_logos/github_white.svg",
+    "url": "https://github.com/cambridge-tcss/tcss-website"
   }
 ]
