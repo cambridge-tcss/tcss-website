@@ -27,7 +27,7 @@ Committee members do not need to edit Markdown files on GitHub or install local 
 
 ### Uploading Images
 
-* Pasting screenshots or images directly from the clipboard into the rich-text editor saves them with generic names (`image.png`, `image-1.png`, etc.). To keep descriptive filenames, save/rename the image on your computer first and insert it into body text by pressing `/` when editing and select 'Image'.
+* Pasting screenshots or images directly from the clipboard into the rich-text editor saves them with generic names (`image.png`, `image-1.png`, etc.) in an appropriate media folder. This should not cause problem for usage unless someone tries to upload a file with filenames that already exists in the folder. To keep descriptive filenames, save/rename the image on your computer first and insert it into body text by pressing `/` when editing and select 'Image'.
 
 ---
 
