@@ -2,11 +2,6 @@ settings:
   hide: true
 
 media:
-  - name: images
-    label: Page Images
-    input: content/static/images
-    output: /static/images
-    categories: [image]
   - name: event_media
     label: Event Post Media
     input: content/static/event_media
@@ -16,6 +11,16 @@ media:
     label: Blog Post Media
     input: content/static/blog_media
     output: /static/blog_media
+    categories: [image]
+  - name: location_guide_media
+    label: Location Guide Media
+    input: content/static/location_guide_media
+    output: /static/location_guide_media
+    categories: [image]
+  - name: images
+    label: About Us Media
+    input: content/static/images
+    output: /static/images
     categories: [image]
   - name: social_logos
     label: Social Logos
@@ -177,6 +182,44 @@ content:
           search: title,speaker,date
           value: "{path}" 
 
+  - name: location_guides
+    label: Location Guides
+    type: collection
+    path: content/pages/location_guides
+    filename: "{primary}.md"
+    view:
+      fields: [title, status]
+      primary: title
+      sort: [title]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: status
+        label: Status
+        type: select
+        required: true
+        description: Set to published for it to show on the website.
+        default: draft
+        options:
+          values:
+            - draft
+            - published
+      - name: summary
+        label: Summary
+        type: text
+        description: Short description displayed in search engine results and link previews.
+      - name: body
+        label: Body
+        type: rich-text
+        options:
+          media: location_guide_media
+      - name: map_embed
+        label: Google Maps Embed HTML
+        type: text
+        description: Optional. Paste the full HTML from Google Maps (Share → Embed a map → Copy HTML). An "Interactive Map" heading and map appear automatically at the bottom of the page whenever a valid Google Maps embed is provided.
+
   - name: about_us
     label: About Us
     type: file
@@ -213,44 +256,6 @@ content:
         label: Save as
         type: string
         hidden: true
-
-  - name: location_guides
-    label: Location Guides
-    type: collection
-    path: content/pages/location_guides
-    filename: "{primary}.md"
-    view:
-      fields: [title, status]
-      primary: title
-      sort: [title]
-    fields:
-      - name: title
-        label: Title
-        type: string
-        required: true
-      - name: status
-        label: Status
-        type: select
-        required: true
-        description: Set to published for it to show on the website.
-        default: draft
-        options:
-          values:
-            - draft
-            - published
-      - name: summary
-        label: Summary
-        type: text
-        description: Short description displayed in search engine results and link previews.
-      - name: body
-        label: Body
-        type: rich-text
-        options:
-          media: images
-      - name: map_embed
-        label: Google Maps Embed URL
-        type: string
-        description: Optional. To display an interactive Google Maps embed at the bottom, click Share → Embed a map → Copy HTML in Google Maps, then paste ONLY the URL inside src="..." (not the full <iframe> code), e.g. https://www.google.com/maps/embed?pb=...
 
   - name: sponsors
     label: Sponsors

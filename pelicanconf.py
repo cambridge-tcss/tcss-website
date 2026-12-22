@@ -1,8 +1,60 @@
 import json
+import re
 from datetime import UTC, datetime
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from pelican import signals
+
+_GOOGLE_MAPS_HOST_RE = re.compile(
+    r"^(?:(?:www|maps)\.)?google\.[a-z]{2,}(?:\.[a-z]{2,})?$"
+)
+
+
+class _IframeSrcParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.src: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "iframe" and self.src is None:
+            for name, value in attrs:
+                if name.lower() == "src" and value:
+                    self.src = value.strip()
+                    break
+
+
+def extract_google_maps_embed_url(raw_value) -> str:
+    """Extract and validate a Google Maps embed src URL from raw HTML or a URL."""
+    raw = str(raw_value or "").strip()
+    if not raw:
+        return ""
+
+    candidate = raw
+    if "<" in raw:
+        parser = _IframeSrcParser()
+        parser.feed(raw)
+        parser.close()
+        if not parser.src:
+            return ""
+        candidate = parser.src
+
+    parsed = urlparse(candidate)
+    if parsed.scheme.lower() != "https":
+        return ""
+
+    hostname = (parsed.hostname or "").lower()
+    if not _GOOGLE_MAPS_HOST_RE.match(hostname):
+        return ""
+
+    path = parsed.path or ""
+    if path.startswith(("/maps/embed", "/maps/d/embed")):
+        return candidate
+    if path.rstrip("/") == "/maps" and parse_qs(parsed.query).get("output") == ["embed"]:
+        return candidate
+
+    return ""
 
 
 def resolve_custom_fields(instance):
@@ -25,6 +77,9 @@ def resolve_custom_fields(instance):
         delattr(instance, "author")
         if hasattr(instance, "authors"):
             instance.authors = []
+
+    if getattr(instance, "map_embed", None) is not None:
+        instance.map_embed = extract_google_maps_embed_url(instance.map_embed)
 
 
 signals.content_object_init.connect(resolve_custom_fields)

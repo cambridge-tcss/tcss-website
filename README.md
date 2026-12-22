@@ -6,7 +6,7 @@ This repository hosts the source code and content for the Trinity College Scienc
 
 ## Editing Website Content (Pages CMS)
 
-Committee members do not need to edit Markdown files on GitHub or install local development tools. Events, blog posts, the About Us page, location guides, the constitution, sponsors, and social links are all managed through **Pages CMS**:
+Committee members do not need to edit Markdown files on GitHub or install local development tools. Events, blog posts, location guides, the About Us page, the constitution, sponsors, and social links are all managed through **Pages CMS**:
 
 1. **Request Access:** Ask the current webmaster or committee to invite your email address via the CMS collaborator settings (no GitHub account is required to edit content).
 2. **Open the Editor:** Go to `tcss.soc.srcf.net/cms` (which redirects to [`app.pagescms.org`](https://app.pagescms.org)). Log in with your GitHub account if you are an admin of the website, or your email if you are an invited collaborator.
@@ -23,8 +23,8 @@ Committee members do not need to edit Markdown files on GitHub or install local 
   * **Date:** **Date published** defaults to today's date.
   * **Author:** Optional—leave blank if no individual byline should be shown.
   * **Related Events:** Optional. Select one or more existing events from the searchable dropdown (events still in `draft` are marked `(draft)`)—links to this blog post will automatically appear on each selected event's page once both are published.
+* **Location Guides (`content/pages/location_guides/`):** Create and update venue directions. Published guides link automatically when chosen in **Location (with Guide)** on events. To show an interactive map at the bottom, click **Share → Embed a map → Copy HTML** in Google Maps and paste the copied HTML into **Google Maps Embed HTML**—an **Interactive Map** heading and embedded map will appear automatically when a valid Google Maps embed is provided (no need to add a heading in the body).
 * **About Us (`content/pages/about.md`):** Edit the society overview, committee list, contact details, and search/preview summary (leave the Constitution download link at the bottom intact).
-* **Location Guides (`content/pages/location_guides/`):** Create and update venue directions. Published guides link automatically when chosen in **Location (with Guide)** on events. To show an interactive map at the bottom, click **Share → Embed a map → Copy HTML** in Google Maps and paste only the URL inside `src="..."` into **Google Maps Embed URL** (not the full `<iframe>` HTML).
 * **Constitution (`content/documents/constitution.md`):** Edit the Society Constitution in the rich-text editor (keep section headings formatted as headings, main clauses as numbered lists, and sub-clauses like `(a)` or `(i)` as nested bullet items). Saving triggers an automatic rebuild of `TCSS constitution.pdf` (see **Automated Maintenance** below).
 
 ### Adding & Uploading Images

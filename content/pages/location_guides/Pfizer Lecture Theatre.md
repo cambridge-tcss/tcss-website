@@ -19,5 +19,3 @@ map_embed: https://maps.google.com/maps?q=Department+of+Chemistry,+University+of
 2. **Reception:** Pass through the main doors into the ground-floor foyer.
 3. **To the Theatre:** The Pfizer Lecture Theatre is located directly on your **left** along the main back wall facing you as you enter.
 
-## Interactive Map
-

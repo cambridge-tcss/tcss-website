@@ -424,6 +424,58 @@ class TestPelicanConf(unittest.TestCase):
         self.assertIsInstance(pelicanconf.CURRENT_YEAR, int)
         self.assertGreaterEqual(pelicanconf.CURRENT_YEAR, 2026)
 
+    def test_extract_google_maps_embed_url(self) -> None:
+        iframe_html = (
+            '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12&amp;t=k" '
+            'width="600" height="450" style="border:0;" allowfullscreen="" '
+            'loading="lazy"></iframe>'
+        )
+        self.assertEqual(
+            pelicanconf.extract_google_maps_embed_url(iframe_html),
+            "https://www.google.com/maps/embed?pb=!1m18!1m12&t=k",
+        )
+
+        single_quote_iframe = (
+            "<IFRAME SRC='https://www.google.co.uk/maps/d/embed?mid=abc123'></IFRAME>"
+        )
+        self.assertEqual(
+            pelicanconf.extract_google_maps_embed_url(single_quote_iframe),
+            "https://www.google.co.uk/maps/d/embed?mid=abc123",
+        )
+
+        direct_embed = (
+            "https://maps.google.com/maps?q=Department+of+Chemistry&output=embed"
+        )
+        self.assertEqual(
+            pelicanconf.extract_google_maps_embed_url(direct_embed),
+            direct_embed,
+        )
+
+        for invalid in (
+            None,
+            "",
+            "   ",
+            "TBD",
+            "<p>No map here</p>",
+            '<iframe src="http://www.google.com/maps/embed?pb=123"></iframe>',
+            '<iframe src="https://evil.example.com/maps/embed?pb=123"></iframe>',
+            '<iframe src="javascript:alert(1)"></iframe>',
+            "https://www.google.com/maps/place/Trinity+College+Cambridge",
+            "https://maps.app.goo.gl/abcdef",
+        ):
+            self.assertEqual(pelicanconf.extract_google_maps_embed_url(invalid), "")
+
+        guide_with_iframe = SimpleNamespace(map_embed=iframe_html)
+        pelicanconf.resolve_custom_fields(guide_with_iframe)
+        self.assertEqual(
+            guide_with_iframe.map_embed,
+            "https://www.google.com/maps/embed?pb=!1m18!1m12&t=k",
+        )
+
+        guide_with_junk = SimpleNamespace(map_embed="https://maps.app.goo.gl/abcdef")
+        pelicanconf.resolve_custom_fields(guide_with_junk)
+        self.assertEqual(guide_with_junk.map_embed, "")
+
 
 if __name__ == "__main__":
     unittest.main()

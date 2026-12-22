@@ -25,6 +25,4 @@ map_embed: https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d580.208481313760
 2. **Courtyard Passage:** Once through the gate, walk down the entrance archway past Staircase A (*do not go up Staircase A*). Take the staircase on your right behind the archway.
 3. **To the Theatre:** Follow the signs for **"Blue Boar / Winstanley Lecture Hall"**. Turn **RIGHT** into Blue Boar Court at the spot in the photo below—the entrance to the Winstanley Lecture Theatre will be on your left. Continue straight down the hallway into the venue.
 
-![Turn Right into Blue Boar Court for Winstanley Lecture Theatre at Junction](/static/images/WLT-guide-1.png)
-
-## Interactive Map (Meeting Point)
+![Turn Right into Blue Boar Court for Winstanley Lecture Theatre at Junction](/static/location_guide_media/WLT-guide-1.png)

@@ -333,7 +333,8 @@ h2.page-title {
   text-align: left;
 }
 
-.page-content .page-body h2 {
+.page-content .page-body h2,
+.map-section h2 {
   margin: 1.25rem 0 0.5rem;
 }
 
