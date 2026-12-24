@@ -314,4 +314,4 @@ content:
       - name: body
         label: Body
         type: rich-text
-        description: Saving rebuilds the downloadable TCSS constitution.pdf on the About Us page (usually live within 1–2 minutes).
+        description: Saving rebuilds the downloadable constitution.pdf on the About Us page (usually live within 1–2 minutes).

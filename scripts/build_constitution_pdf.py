@@ -1,4 +1,4 @@
-"""Render content/documents/constitution.md to output/static/documents/TCSS constitution.pdf via Typst."""
+"""Render content/documents/constitution.md to output/static/documents/constitution.pdf via Typst."""
 
 import re
 from pathlib import Path
@@ -7,7 +7,7 @@ import typst
 import yaml
 
 DEFAULT_SOURCE = Path("content/documents/constitution.md")
-DEFAULT_OUTPUT = Path("output/static/documents/TCSS constitution.pdf")
+DEFAULT_OUTPUT = Path("output/static/documents/constitution.pdf")
 DOCUMENT_TITLE = "TCSS constitution"
 
 TYPST_PREAMBLE = f"""#set document(title: "{DOCUMENT_TITLE}")

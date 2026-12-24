@@ -25,7 +25,7 @@ Committee members do not need to edit Markdown files on GitHub or install local 
   * **Related Events:** Optional. Select one or more existing events from the searchable dropdown (events still in `draft` are marked `(draft)`)—links to this blog post will automatically appear on each selected event's page once both are published.
 * **Location Guides (`content/pages/location_guides/`):** Create and update venue directions. Published guides link automatically when chosen in **Location (with Guide)** on events. To show an interactive map at the bottom, click **Share → Embed a map → Copy HTML** in Google Maps and paste the copied HTML into **Google Maps Embed HTML** (pasting just the embed `src` URL also works)—an **Interactive Map** heading and embedded map will appear automatically when a valid Google Maps embed is provided (no need to add a heading in the body).
 * **About Us (`content/pages/about.md`):** Edit the society overview, committee list, contact details, and search/preview summary (leave the Constitution download link at the bottom intact).
-* **Constitution (`content/documents/constitution.md`):** Edit the Society Constitution in the rich-text editor (keep section headings formatted as headings, main clauses as numbered lists, and sub-clauses like `(a)` or `(i)` as nested bullet items). Saving triggers an automatic rebuild of `TCSS constitution.pdf` (see **Automated Maintenance** below).
+* **Constitution (`content/documents/constitution.md`):** Edit the Society Constitution in the rich-text editor (keep section headings formatted as headings, main clauses as numbered lists, and sub-clauses like `(a)` or `(i)` as nested bullet items). Saving triggers an automatic rebuild of `constitution.pdf` (see **Automated Maintenance** below).
 
 ### Adding & Uploading Images
 
@@ -46,7 +46,7 @@ Both sections are managed directly in **Pages CMS**:
 ## Automated Maintenance
 
 * **Copyright year:** The footer copyright year updates automatically during builds.
-* **Constitution PDF:** Updating the Constitution via **Constitution** in Pages CMS automatically recompiles `TCSS constitution.pdf`; the latest PDF will be available to download from the **About Us** page 1–2 minutes after saving.
+* **Constitution PDF:** Updating the Constitution via **Constitution** in Pages CMS automatically recompiles `constitution.pdf`; the latest PDF will be available to download from the **About Us** page 1–2 minutes after saving.
 
 ---
 

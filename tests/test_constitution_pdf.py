@@ -34,7 +34,7 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
             "Adopted at the AGM.\n"
         )
         typst_doc = markdown_to_typst_document(sample_md)
-        self.assertEqual(DEFAULT_OUTPUT.name, "TCSS constitution.pdf")
+        self.assertEqual(DEFAULT_OUTPUT.name, "constitution.pdf")
         self.assertIn('#set document(title: "TCSS constitution")', typst_doc)
         self.assertIn("#text(size: 20pt)[Document A: Constitution]", typst_doc)
         self.assertIn("== 17 Dissolution", typst_doc)
