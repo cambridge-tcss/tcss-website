@@ -293,20 +293,6 @@ TRANSLATION_FEED_ATOM = None
 AUTHOR_FEED_ATOM = None
 AUTHOR_FEED_RSS = None
 
-# Blogroll
-LINKS = [
-    ("Pelican", "https://getpelican.com/"),
-    ("Python.org", "https://www.python.org/"),
-    ("Jinja2", "https://palletsprojects.com/p/jinja/"),
-    ("You can modify those links in your config file", "#"),
-]
-
-# Social widget
-SOCIAL = [
-    ("You can add links in your config file", "#"),
-    ("Another social link", "#"),
-]
-
 DEFAULT_PAGINATION = 10
 
 # Uncomment following line if you want document-relative URLs when developing
@@ -335,8 +321,6 @@ THEME = "theme"
 # ----------------------------------------------------------------------
 # This determines folder structure (directory structure) in output
 
-PATH = "content"
-
 # Tells Pelican where to find content (and google verification HTML)
 PAGE_PATHS = ["pages"]
 ARTICLE_PATHS = ["events", "blog"]
@@ -357,14 +341,6 @@ PAGE_SAVE_AS = "pages/{slug}.html"
 # Dynamically route articles by category (creates /events/ and /blog/ output folders)
 ARTICLE_URL = "{category}/{slug}.html"
 ARTICLE_SAVE_AS = "{category}/{slug}.html"
-
-
-"""
-# Generate Category Archive Pages (e.g., a page listing ALL blog posts or ALL events)
-CATEGORY_URL = '{slug}/index.html'
-CATEGORY_SAVE_AS = '{slug}/index.html'
-"""
-
 
 # Disable unused auto-generated pages to keep output clean
 AUTHOR_SAVE_AS = ""
