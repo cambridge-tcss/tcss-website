@@ -14,6 +14,7 @@ pelican-yaml-metadata==2.2.0
 pelican-sitemap==1.2.2
 Pygments==2.19.2
 python-dateutil==2.9.0.post0
+PyYAML==6.0.5
 rich==15.0.0
 six==1.17.0
 Unidecode==1.4.0
