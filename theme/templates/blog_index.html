@@ -8,7 +8,7 @@
     <p>Read event write-ups, student articles, and society announcements.</p>
 
   <div class="blog-feed">
-    {% for article in articles if article.category.name|lower == 'blog' %}
+    {% for article in articles_page.object_list %}
       <article class="blog-summary-card">
         <h3><a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a></h3>
         
@@ -35,5 +35,23 @@
       <p>No blog posts published yet. Check back soon!</p>
     {% endfor %}
   </div>
+
+  {% if articles_page and articles_page.has_other_pages() %}
+    <nav class="pagination-nav" aria-label="Blog pagination">
+      <div class="pagination-links">
+        {% if articles_page.has_previous() %}
+          <a href="{{ SITEURL }}/{{ articles_previous_page.url }}" class="page-prev">&larr; Newer Posts</a>
+        {% endif %}
+
+        <span class="page-number">
+          Page {{ articles_page.number }} of {{ articles_paginator.num_pages }}
+        </span>
+
+        {% if articles_page.has_next() %}
+          <a href="{{ SITEURL }}/{{ articles_next_page.url }}" class="page-next">Older Posts &rarr;</a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
 </section>
 {% endblock %}

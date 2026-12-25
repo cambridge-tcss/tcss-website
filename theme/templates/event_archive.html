@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="events-page">
+  <h2 class="page-title">Events Archive</h2>
+  <p class="page-subtitle">Browse all events publicised on this website.</p>
+
+  <div class="category-list">
+    {% for article in articles|sort(attribute='date', reverse=True) if article.category.name|lower == 'events' and article.status|lower == 'published' %}
+      <article class="article-card">
+        <h3>
+          {% if article.eventtype %}{{ article.eventtype }}: {% endif %}
+          <a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a>
+        </h3>
+
+        {% if article.date or article.speaker %}
+          <div class="article-card--meta">
+            {% if article.date %}
+              <time datetime="{{ article.date.isoformat() }}">
+                {{ article.date.strftime('%d %B %Y') }}
+              </time>
+            {% endif %}
+            {% if article.date and article.speaker %}
+              <span class="meta-sep">&bull;</span>
+            {% endif %}
+            {% if article.speaker %}
+              <span class="speaker-name">Speaker: <em>{{ article.speaker }}</em></span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if article.summary %}
+          <div class="article-card--summary">
+            {{ article.summary }}
+          </div>
+        {% endif %}
+      </article>
+    {% else %}
+      <p class="no-posts-notice">No archived events recorded yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

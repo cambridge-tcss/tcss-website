@@ -593,7 +593,7 @@ so the gap below the page title on location guide page looks consistent */
   margin-bottom: 0.5rem;
 }
 
-/* Category / events & blog archive */
+/* Events archive catalogue */
 .category-list {
   display: flex;
   flex-direction: column;
@@ -642,7 +642,7 @@ so the gap below the page title on location guide page looks consistent */
   display: none;
 }
 
-/* Category Archive Pagination */
+/* Blog Feed Pagination */
 .pagination-nav {
   margin-top: 2rem;
 }

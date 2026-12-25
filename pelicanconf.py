@@ -264,10 +264,42 @@ def link_related_blogs(generator):
         event.related_blogs.sort(key=_sort_key_for_slug_dedup, reverse=True)
 
 
+BLOG_INDEX_TITLE = "Blog"
+BLOG_INDEX_SUMMARY = (
+    "Event write-ups, student articles, and society announcements from the "
+    "Trinity College Science Society (TCSS)."
+)
+
+
+def write_blog_index(generator, writer):
+    """Render /blog/ with Pelican pagination (including when 0 posts exist)."""
+    if getattr(generator, "_blog_index_written", False):
+        return
+    generator._blog_index_written = True
+
+    blog_articles = [
+        article
+        for article in generator.articles
+        if str(article.category).lower() == "blog"
+    ]
+    writer.write_file(
+        "blog/index.html",
+        generator.get_template("blog_index"),
+        generator.context,
+        relative_urls=generator.settings["RELATIVE_URLS"],
+        paginated={"articles": blog_articles},
+        template_name="blog_index",
+        url="blog/",
+        page_title=BLOG_INDEX_TITLE,
+        page_summary=BLOG_INDEX_SUMMARY,
+    )
+
+
 def register():
     signals.article_generator_finalized.connect(add_event_status)
     signals.article_generator_finalized.connect(deduplicate_article_slugs)
     signals.article_generator_finalized.connect(link_related_blogs)
+    signals.article_writer_finalized.connect(write_blog_index)
 
 
 register()
@@ -297,6 +329,12 @@ AUTHOR_FEED_ATOM = None
 AUTHOR_FEED_RSS = None
 
 DEFAULT_PAGINATION = 10
+# Only paginate the blog feed (prevents index.html from emitting index2.html once >10 articles exist)
+PAGINATED_TEMPLATES = {"blog_index": None}
+PAGINATION_PATTERNS = (
+    (1, "{url}", "{save_as}"),
+    (2, "{base_name}/page/{number}/", "{base_name}/page/{number}/index.html"),
+)
 
 # Uncomment following line if you want document-relative URLs when developing
 RELATIVE_URLS = True
@@ -327,6 +365,8 @@ THEME = "theme"
 # Tells Pelican where to find content (and google verification HTML)
 PAGE_PATHS = ["pages"]
 ARTICLE_PATHS = ["events", "blog"]
+# Assign category from folder explicitly, because Pelican skips USE_FOLDER_AS_CATEGORY when CATEGORY_SAVE_AS = ""
+PATH_METADATA = r"(?P<category>events|blog)[/\\].*"
 STATIC_PATHS = ["static", "extra", "cms"]
 ARTICLE_EXCLUDES = ["cms"]
 PAGE_EXCLUDES = ["cms"]
@@ -346,6 +386,8 @@ ARTICLE_URL = "{category}/{slug}.html"
 ARTICLE_SAVE_AS = "{category}/{slug}.html"
 
 # Disable unused auto-generated pages to keep output clean
+CATEGORY_URL = ""
+CATEGORY_SAVE_AS = ""
 AUTHOR_SAVE_AS = ""
 AUTHORS_SAVE_AS = ""
 ARCHIVES_SAVE_AS = ""
