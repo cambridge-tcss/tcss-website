@@ -61,7 +61,7 @@
   <!-- Global Footer -->
   <footer>
     <div class="footer-container">
-      <p>&copy; {{ CURRENT_YEAR|default('2026') }} Trinity College Science Society. Domain by the <a href="https://www.srcf.net" target="_blank" rel="noopener">SRCF</a>. Hosted on <a href="https://docs.github.com/en/pages" target="_blank" rel="noopener">GitHub Pages</a>.</p>
+      <p>&copy; <span data-current-year>{{ CURRENT_YEAR|default('2026') }}</span> Trinity College Science Society. Domain by the <a href="https://www.srcf.net" target="_blank" rel="noopener">SRCF</a>. Hosted on <a href="https://docs.github.com/en/pages" target="_blank" rel="noopener">GitHub Pages</a>.</p>
       <p><small>Trinity College, Cambridge, CB2 1TQ</small></p>
       {% if SOCIAL_LINKS %}
       <ul class="footer-social-links" aria-label="Social media">
@@ -72,6 +72,7 @@
       {% endif %}
     </div>
   </footer>
+  <script src="{{ SITEURL }}/theme/js/dynamic-dates.js" defer></script>
   <script src="{{ SITEURL }}/theme/js/event-card-animation.js" defer></script>
 </body>
 </html>

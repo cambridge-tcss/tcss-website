@@ -1,6 +1,6 @@
 # Trinity College Science Society (TCSS) Website
 
-This repository hosts the source code and content for the Trinity College Science Society website (since 2026). The site is built with [Pelican](https://getpelican.com/) and automatically compiled and deployed via GitHub Actions twice daily and whenever changes are saved in the CMS or pushed to `main`.
+This repository hosts the source code and content for the Trinity College Science Society website (since 2026). The site is built with [Pelican](https://getpelican.com/) and automatically compiled and deployed via GitHub Actions whenever changes are saved in the CMS or pushed to `main`.
 
 ---
 
@@ -45,7 +45,7 @@ Both sections are managed directly in **Pages CMS**:
 
 ## Automated Maintenance
 
-* **Copyright year:** The footer copyright year updates automatically during builds.
+* **Dynamic dates & copyright year:** Upcoming/past event listings, the today highlight, and the footer copyright year update automatically in the browser (with build-time defaults for crawlers and non-JS visitors).
 * **Constitution PDF:** Updating the Constitution via **Constitution** in Pages CMS automatically recompiles `constitution.pdf`; the latest PDF will be available to download from the **About Us** page 1–2 minutes after saving.
 
 ---

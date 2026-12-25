@@ -169,7 +169,10 @@ def load_social_links(social_links_file=None):
 
 
 def add_event_status(generator):
-    """Dynamically set article.isupcoming based on build time (UTC aware)."""
+    """Set build-time article.isupcoming and article.istoday defaults for crawlers/no-JS.
+
+    theme/static/js/dynamic-dates.js updates these client-side in the browser.
+    """
     now = datetime.now(UTC)
 
     for article in generator.articles:
@@ -276,7 +279,7 @@ SITEDESCRIPTION = (
     "science society, hosting weekly speaker talks, panels, quizzes, and socials."
 )
 SITEURL = ""
-CURRENT_YEAR = datetime.now(UTC).year
+CURRENT_YEAR = datetime.now(UTC).year  # Build-time default; updated client-side by dynamic-dates.js
 SPONSORS = load_sponsors()
 SOCIAL_LINKS = load_social_links()
 

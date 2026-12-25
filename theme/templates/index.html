@@ -6,10 +6,12 @@
   <section class="upcoming-events">
   <!-- Iterate over the global 'articles' list and filter by Category -->
   <div class="event-list event-list--upcoming">
+      {% set upcoming_events = namespace(count=0) %}
       {% for article in articles|sort(attribute='date', reverse=False) if article.category.name|lower == 'events' and article.isupcoming %}
-        <article class="event-card event-card--upcoming{% if article.istoday %} event-card--istoday{% endif %}">
+        {% set upcoming_events.count = upcoming_events.count + 1 %}
+        <article class="event-card event-card--upcoming{% if article.istoday %} event-card--istoday{% endif %}"{% if article.date %} data-event-date="{{ article.date.strftime('%Y-%m-%d') }}"{% endif %}>
 
-          {% if article.istoday %}<h3>🔥 TODAY 🔥</h3>{% endif %}
+          <h3 class="event-today-badge"{% if not article.istoday %} hidden{% endif %}>🔥 TODAY 🔥</h3>
 
           <h3>{% if article.eventtype %}{{ article.eventtype }}: {% endif %}<a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a></h3>
           
@@ -32,13 +34,12 @@
           {% endif %}
           <a class="content-link" href="{{ SITEURL }}/{{ article.url }}">See more information &rarr;</a>
         </article>
-      {% else %}
-        <p class="no-posts-notice">
-        Upcoming events are published here once fuller details are confirmed—check back soon, 
-        or follow us on Instagram at <a href="https://www.instagram.com/trinscisoc/" target="_blank" rel="noopener noreferrer">@trinscisoc</a>
-        for our term card listing planned events and for other society socials.
-        </p>
       {% endfor %}
+      <p class="no-posts-notice"{% if upcoming_events.count > 0 %} hidden{% endif %}>
+      Upcoming events are published here once fuller details are confirmed—check back soon, 
+      or follow us on Instagram at <a href="https://www.instagram.com/trinscisoc/" target="_blank" rel="noopener noreferrer">@trinscisoc</a>
+      for our term card listing planned events and for other society socials.
+      </p>
     </div>
 
   <hr class="section-divider">
