@@ -1,6 +1,9 @@
 name: Deploy to GitHub Pages
 
 on:
+  # Do not add `schedule:` triggers: GitHub Actions disables scheduled workflows
+  # after 60 days of repository inactivity (expected over summer vacation).
+  # Date-dependent UI is updated client-side by theme/static/js/dynamic-dates.js.
   push:
     branches:
       - main
