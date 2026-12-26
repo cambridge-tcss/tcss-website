@@ -239,6 +239,7 @@ class TestDynamicDatesContract(unittest.TestCase):
         self.assertEqual(len(ev_upcoming["cards"]), 3)
         for card in ev_upcoming["cards"]:
             self.assertIsNone(card["today_badge"])
+            self.assertNotIn("event-card--istoday", card["classes"])
             self.assertFalse(card["hidden"])
         self.assertEqual(ev_upcoming["notices"], [{"hidden": True}])
 

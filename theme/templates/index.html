@@ -1,46 +1,12 @@
 {% extends "base.html" %}
+{% from "macros/event_cards.html" import upcoming_events_list %}
 
 {% block content %}
 
   <h2 class = "page-title">Upcoming Talks & Events</h2>
   <section class="upcoming-events">
   <!-- Iterate over the global 'articles' list and filter by Category -->
-  <div class="event-list event-list--upcoming">
-      {% set upcoming_events = namespace(count=0) %}
-      {% for article in articles|sort(attribute='date', reverse=False) if article.category.name|lower == 'events' and article.isupcoming %}
-        {% set upcoming_events.count = upcoming_events.count + 1 %}
-        <article class="event-card event-card--upcoming{% if article.istoday %} event-card--istoday{% endif %}"{% if article.date %} data-event-date="{{ article.date.strftime('%Y-%m-%d') }}"{% endif %}>
-
-          <h3 class="event-today-badge"{% if not article.istoday %} hidden{% endif %}>🔥 TODAY 🔥</h3>
-
-          <h3>{% if article.eventtype %}{{ article.eventtype }}: {% endif %}<a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a></h3>
-          
-          <ul class="event-details">
-            {% if article.date %}<li><strong>Date:</strong> {{ article.date.strftime('%A, %d %B %Y') }}</li>{% endif %}
-            {% if article.time %}<li><strong>Time:</strong> {{ article.time }}</li>{% endif %}
-            {% if article.speaker %}<li><strong>Speaker:</strong> {{ article.speaker }}</li>{% endif %}
-            {% if article.location %}
-              {% set location_guide = pages|selectattr('title', 'equalto', article.location)|first %}
-              <li><strong>Location:</strong>
-                {% if location_guide %}<a class="content-link" href="{{ SITEURL }}/{{ location_guide.url }}">{{ article.location }}</a>
-                {% else %}{{ article.location }}{% endif %}
-              </li>
-            {% endif %}
-            {% if article.note %}<li><strong>Note:</strong> {{ article.note }}</li>{% endif %}
-          </ul>
-
-          {% if article.summary %}
-            <div class="summary">{{ article.summary }}</div>
-          {% endif %}
-          <a class="content-link" href="{{ SITEURL }}/{{ article.url }}">See more information &rarr;</a>
-        </article>
-      {% endfor %}
-      <p class="no-posts-notice"{% if upcoming_events.count > 0 %} hidden{% endif %}>
-      Upcoming events are published here once fuller details are confirmed—check back soon, 
-      or follow us on Instagram at <a href="https://www.instagram.com/trinscisoc/" target="_blank" rel="noopener noreferrer">@trinscisoc</a>
-      for our term card listing planned events and for other society socials.
-      </p>
-    </div>
+  {{ upcoming_events_list(articles, pages, SITEURL, show_today_badge=True) }}
 
   <hr class="section-divider">
   </section>
