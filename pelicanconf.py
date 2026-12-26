@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 from datetime import UTC, datetime
@@ -168,6 +169,27 @@ def load_social_links(social_links_file=None):
     return social_links
 
 
+def load_theme_asset_hashes(theme_static_dir=None):
+    """Map theme/static POSIX relative paths to short SHA-256 content hashes."""
+    static_root = (
+        Path(theme_static_dir)
+        if theme_static_dir
+        else Path(__file__).parent / "theme" / "static"
+    )
+    if not static_root.is_dir():
+        return {}
+
+    hashes = {}
+    for path in sorted(static_root.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(static_root)
+        if any(part.startswith(".") for part in rel.parts):
+            continue
+        hashes[rel.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+    return hashes
+
+
 def add_event_status(generator):
     """Set build-time article.isupcoming and article.istoday defaults for crawlers/no-JS.
 
@@ -314,6 +336,7 @@ SITEURL = ""
 CURRENT_YEAR = datetime.now(UTC).year  # Build-time default; updated client-side by dynamic-dates.js
 SPONSORS = load_sponsors()
 SOCIAL_LINKS = load_social_links()
+THEME_ASSET_HASHES = load_theme_asset_hashes()
 
 PATH = "content"
 
@@ -321,9 +344,9 @@ TIMEZONE = "Europe/London"
 
 DEFAULT_LANG = "en"
 
-# Feed generation is usually not desired when developing
-FEED_ALL_ATOM = None
-CATEGORY_FEED_ATOM = None
+# Generate Atom feeds in both local preview and production builds
+FEED_ALL_ATOM = "feeds/all.atom.xml"
+CATEGORY_FEED_ATOM = "feeds/{slug}.atom.xml"
 TRANSLATION_FEED_ATOM = None
 AUTHOR_FEED_ATOM = None
 AUTHOR_FEED_RSS = None

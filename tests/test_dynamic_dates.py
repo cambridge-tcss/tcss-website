@@ -6,11 +6,11 @@ import unittest
 from datetime import datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from pelican import Pelican
 from pelican.settings import read_settings
-
 
 _VOID_TAGS = frozenset(
     {
@@ -167,7 +167,9 @@ def _write_event(
     )
 
 
-def _build_synthetic_site(events: list[tuple[str, str, object, str]]) -> tuple[Path, tempfile.TemporaryDirectory]:
+def _build_synthetic_site(
+    events: list[tuple[str, str, object, str]],
+) -> tuple[Path, tempfile.TemporaryDirectory]:
     tmpdir = tempfile.TemporaryDirectory()
     root = Path(tmpdir.name)
     content_dir = root / "content"
@@ -212,12 +214,27 @@ class TestDynamicDatesContract(unittest.TestCase):
         london_today = datetime.now(ZoneInfo("Europe/London")).date()
         num_past_events = 12
         events = [
-            (f"past-{i}.md", f"Past Event {i}", london_today - timedelta(days=i), "published")
+            (
+                f"past-{i}.md",
+                f"Past Event {i}",
+                london_today - timedelta(days=i),
+                "published",
+            )
             for i in range(1, num_past_events + 1)
         ] + [
             ("today.md", "Today Event", london_today, "published"),
-            ("future-1.md", "Future Event 1", london_today + timedelta(days=1), "published"),
-            ("future-2.md", "Future Event 2", london_today + timedelta(days=5), "published"),
+            (
+                "future-1.md",
+                "Future Event 1",
+                london_today + timedelta(days=1),
+                "published",
+            ),
+            (
+                "future-2.md",
+                "Future Event 2",
+                london_today + timedelta(days=5),
+                "published",
+            ),
             ("draft.md", "Draft Event", london_today + timedelta(days=2), "draft"),
         ]
 
@@ -233,11 +250,15 @@ class TestDynamicDatesContract(unittest.TestCase):
             self.assertEqual(page.year_spans, [str(london_today.year)])
             script_srcs = [src for src, _ in page.scripts]
             dynamic_idx = next(
-                i for i, src in enumerate(script_srcs) if src.endswith("theme/js/dynamic-dates.js")
+                i
+                for i, src in enumerate(script_srcs)
+                if urlsplit(src).path.endswith("theme/js/dynamic-dates.js")
             )
             self.assertTrue(page.scripts[dynamic_idx][1])
             anim_matches = [
-                i for i, src in enumerate(script_srcs) if src.endswith("theme/js/event-card-animation.js")
+                i
+                for i, src in enumerate(script_srcs)
+                if urlsplit(src).path.endswith("theme/js/event-card-animation.js")
             ]
             if anim_matches:
                 self.assertLess(dynamic_idx, anim_matches[0])
@@ -316,7 +337,9 @@ class TestDynamicDatesContract(unittest.TestCase):
         node = shutil.which("node")
         if not node:
             if os.environ.get("CI"):
-                self.fail("Node.js must be available in CI to run tests/test_dynamic_dates.mjs")
+                self.fail(
+                    "Node.js must be available in CI to run tests/test_dynamic_dates.mjs"
+                )
             self.skipTest("Node.js is not installed locally; JS unit tests run in CI")
 
         result = subprocess.run(

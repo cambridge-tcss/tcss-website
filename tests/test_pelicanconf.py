@@ -3,9 +3,11 @@ import re
 import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
+from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from pelican import Pelican
 from pelican.settings import read_settings
@@ -484,7 +486,11 @@ class TestPelicanConf(unittest.TestCase):
         self.assertEqual(pelicanconf.PAGINATED_TEMPLATES, {"blog_index": None})
 
     def _run_synthetic_build(
-        self, num_events: int, num_blogs: int
+        self,
+        num_events: int,
+        num_blogs: int,
+        settings_file: str = "pelicanconf.py",
+        extra_overrides: dict | None = None,
     ) -> tuple[Path, tempfile.TemporaryDirectory]:
         tmpdir = tempfile.TemporaryDirectory()
         root = Path(tmpdir.name)
@@ -544,18 +550,18 @@ class TestPelicanConf(unittest.TestCase):
                 encoding="utf-8",
             )
 
-        settings = read_settings(
-            "pelicanconf.py",
-            override={
-                "PATH": str(content_dir),
-                "OUTPUT_PATH": str(output_dir),
-                "STATIC_PATHS": [],
-                "EXTRA_PATH_METADATA": {},
-                "PLUGINS": ["sitemap", "yaml_metadata"],
-                "CACHE_CONTENT": False,
-                "LOAD_CONTENT_CACHE": False,
-            },
-        )
+        override = {
+            "PATH": str(content_dir),
+            "OUTPUT_PATH": str(output_dir),
+            "STATIC_PATHS": [],
+            "EXTRA_PATH_METADATA": {},
+            "PLUGINS": ["sitemap", "yaml_metadata"],
+            "CACHE_CONTENT": False,
+            "LOAD_CONTENT_CACHE": False,
+        }
+        if extra_overrides:
+            override.update(extra_overrides)
+        settings = read_settings(settings_file, override=override)
         Pelican(settings).run()
         return output_dir, tmpdir
 
@@ -646,6 +652,170 @@ class TestPelicanConf(unittest.TestCase):
                 self.assertTrue(
                     target.is_file(),
                     f"Sitemap entry {loc!r} did not resolve to {target}",
+                )
+
+            for social_link in pelicanconf.SOCIAL_LINKS:
+                url = social_link["url"]
+                if url.startswith("/"):
+                    rel = url.lstrip("/")
+                    target = (
+                        output_dir / rel / "index.html"
+                        if not rel or rel.endswith("/")
+                        else output_dir / rel
+                    )
+                    self.assertTrue(
+                        target.is_file(),
+                        f"Internal social link {url!r} did not resolve to {target}",
+                    )
+
+    def test_load_theme_asset_hashes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            self.assertEqual(pelicanconf.load_theme_asset_hashes(root / "missing"), {})
+
+            (root / ".DS_Store").write_bytes(b"ignored")
+            (root / ".hidden_dir").mkdir()
+            (root / ".hidden_dir" / "secret.js").write_bytes(b"ignored")
+            (root / "css").mkdir()
+            (root / "js").mkdir()
+            css_file = root / "css" / "style.css"
+            js_file = root / "js" / "app.js"
+            css_file.write_bytes(b"body { color: black; }")
+            js_file.write_bytes(b"console.log(1);")
+
+            first = pelicanconf.load_theme_asset_hashes(root)
+            self.assertEqual(set(first.keys()), {"css/style.css", "js/app.js"})
+            for digest in first.values():
+                self.assertRegex(digest, r"^[0-9a-f]{10}$")
+
+            css_file.write_bytes(b"body { color: navy; }")
+            second = pelicanconf.load_theme_asset_hashes(root)
+            self.assertNotEqual(first["css/style.css"], second["css/style.css"])
+            self.assertEqual(first["js/app.js"], second["js/app.js"])
+
+    def test_theme_assets_include_cache_busting_hashes_and_resolve(self) -> None:
+        class _AssetParser(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__(convert_charrefs=True)
+                self.stylesheets: list[str] = []
+                self.scripts: list[str] = []
+
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                attr_map = dict(attrs)
+                if tag.lower() == "link" and attr_map.get("rel") == "stylesheet" and attr_map.get("href"):
+                    self.stylesheets.append(attr_map["href"])
+                elif tag.lower() == "script" and attr_map.get("src"):
+                    self.scripts.append(attr_map["src"])
+
+        output_dir, tmpdir = self._run_synthetic_build(num_events=1, num_blogs=0)
+        self.addCleanup(tmpdir.cleanup)
+
+        expected_assets = (
+            "css/style.css",
+            "js/dynamic-dates.js",
+            "js/event-card-animation.js",
+        )
+        for rel_page in ("index.html", "events/index.html"):
+            page_path = output_dir / rel_page
+            parser = _AssetParser()
+            parser.feed(page_path.read_text(encoding="utf-8"))
+            parser.close()
+
+            urls = parser.stylesheets + parser.scripts
+            for rel_asset in expected_assets:
+                expected_hash = pelicanconf.THEME_ASSET_HASHES[rel_asset]
+                matches = [u for u in urls if urlsplit(u).path.endswith(f"theme/{rel_asset}")]
+                self.assertEqual(len(matches), 1, f"{rel_page} missing {rel_asset}")
+                parsed = urlsplit(matches[0])
+                self.assertEqual(parse_qs(parsed.query).get("v"), [expected_hash])
+                resolved = (page_path.parent / parsed.path).resolve()
+                self.assertTrue(resolved.is_file(), f"{matches[0]} did not resolve to a built file")
+
+    def test_atom_feed_discovery_matches_generated_feeds(self) -> None:
+        class _FeedLinkParser(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__(convert_charrefs=True)
+                self.feeds: list[tuple[str, str]] = []
+
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                attr_map = dict(attrs)
+                if (
+                    tag.lower() == "link"
+                    and attr_map.get("rel") == "alternate"
+                    and attr_map.get("type") == "application/atom+xml"
+                ):
+                    self.feeds.append((attr_map.get("title") or "", attr_map.get("href") or ""))
+
+        def parse_feeds(html_path: Path) -> list[tuple[str, str]]:
+            parser = _FeedLinkParser()
+            parser.feed(html_path.read_text(encoding="utf-8"))
+            parser.close()
+            return parser.feeds
+
+        # When feeds are explicitly disabled, no discovery tags should be emitted.
+        no_feeds_out, no_feeds_tmp = self._run_synthetic_build(
+            num_events=1,
+            num_blogs=1,
+            settings_file="pelicanconf.py",
+            extra_overrides={"FEED_ALL_ATOM": None, "CATEGORY_FEED_ATOM": None},
+        )
+        self.addCleanup(no_feeds_tmp.cleanup)
+        self.assertEqual(parse_feeds(no_feeds_out / "index.html"), [])
+        self.assertEqual(parse_feeds(no_feeds_out / "events" / "index.html"), [])
+
+        # Default local dev build (pelicanconf.py, FEED_DOMAIN == ""):
+        # advertised root-relative feeds must match generated .atom.xml files.
+        dev_out, dev_tmp = self._run_synthetic_build(
+            num_events=1, num_blogs=1, settings_file="pelicanconf.py"
+        )
+        self.addCleanup(dev_tmp.cleanup)
+        dev_generated = {
+            p.relative_to(dev_out).as_posix()
+            for p in (dev_out / "feeds").rglob("*.atom.xml")
+            if p.is_file()
+        }
+        self.assertGreater(len(dev_generated), 0)
+        for rel_page in ("index.html", "events/index.html", "blog/index.html"):
+            links = parse_feeds(dev_out / rel_page)
+            advertised_paths = set()
+            for title, href in links:
+                self.assertTrue(title.strip(), f"Empty feed title on {rel_page}")
+                self.assertTrue(href.startswith("/"), f"Expected {href!r} to start with /")
+                advertised_paths.add(href.lstrip("/"))
+            self.assertEqual(advertised_paths, dev_generated)
+
+        # Publish build (publishconf.py): advertised feeds must match generated .atom.xml files.
+        pub_settings = read_settings("publishconf.py")
+        feed_domain = pub_settings["FEED_DOMAIN"].rstrip("/")
+
+        for num_blogs in (0, 1):
+            pub_out, pub_tmp = self._run_synthetic_build(
+                num_events=1, num_blogs=num_blogs, settings_file="publishconf.py"
+            )
+            self.addCleanup(pub_tmp.cleanup)
+
+            generated_feeds = {
+                p.relative_to(pub_out).as_posix()
+                for p in (pub_out / "feeds").rglob("*.atom.xml")
+                if p.is_file()
+            }
+            self.assertGreater(len(generated_feeds), 0)
+
+            for rel_page in ("index.html", "events/index.html", "blog/index.html"):
+                links = parse_feeds(pub_out / rel_page)
+                advertised_paths = set()
+                for title, href in links:
+                    self.assertTrue(title.strip(), f"Empty feed title on {rel_page}")
+                    self.assertTrue(
+                        href.startswith(f"{feed_domain}/"),
+                        f"Expected {href!r} to start with {feed_domain}/",
+                    )
+                    advertised_paths.add(href.removeprefix(f"{feed_domain}/"))
+
+                self.assertEqual(
+                    advertised_paths,
+                    generated_feeds,
+                    f"Feed links on {rel_page} did not match generated feeds",
                 )
 
 

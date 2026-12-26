@@ -8,5 +8,10 @@
     "name": "GitHub",
     "icon": "/static/social_logos/github_white.svg",
     "url": "https://github.com/cambridge-tcss/tcss-website"
+  },
+  {
+    "name": "RSS / Atom Feed",
+    "icon": "/static/social_logos/rss_white.svg",
+    "url": "/feeds/all.atom.xml"
   }
 ]

@@ -23,7 +23,18 @@
   <meta property="og:type" content="{{ 'article' if article else 'website' }}">
 
   <!-- CSS Link -->
-  <link rel="stylesheet" href="{{ SITEURL }}/theme/css/style.css">
+  <link rel="stylesheet" href="{{ SITEURL }}/theme/css/style.css{% if THEME_ASSET_HASHES and THEME_ASSET_HASHES.get('css/style.css') %}?v={{ THEME_ASSET_HASHES['css/style.css'] }}{% endif %}">
+
+  <!-- Atom Feed Discovery -->
+  {% set feed_base = (FEED_DOMAIN or '').rstrip('/') %}
+  {% if FEED_ALL_ATOM %}
+  <link rel="alternate" type="application/atom+xml" title="{{ SITENAME|striptags|forceescape }} — All Updates (Atom)" href="{{ feed_base }}/{% if FEED_ALL_ATOM_URL %}{{ FEED_ALL_ATOM_URL }}{% else %}{{ FEED_ALL_ATOM }}{% endif %}">
+  {% endif %}
+  {% if CATEGORY_FEED_ATOM and categories %}
+  {% for cat, _ in categories|sort(attribute='0.slug') %}
+  <link rel="alternate" type="application/atom+xml" title="{{ SITENAME|striptags|forceescape }} — {{ cat.name|title|forceescape }} (Atom)" href="{{ feed_base }}/{% if CATEGORY_FEED_ATOM_URL %}{{ CATEGORY_FEED_ATOM_URL.format(slug=cat.slug) }}{% else %}{{ CATEGORY_FEED_ATOM.format(slug=cat.slug) }}{% endif %}">
+  {% endfor %}
+  {% endif %}
 
   <!-- Favicon & Apple Touch Icons -->
   <link rel="icon" type="image/x-icon" href="{{ SITEURL }}/theme/images/favicon.ico">
@@ -76,7 +87,7 @@
       {% endif %}
     </div>
   </footer>
-  <script src="{{ SITEURL }}/theme/js/dynamic-dates.js" defer></script>
-  <script src="{{ SITEURL }}/theme/js/event-card-animation.js" defer></script>
+  <script src="{{ SITEURL }}/theme/js/dynamic-dates.js{% if THEME_ASSET_HASHES and THEME_ASSET_HASHES.get('js/dynamic-dates.js') %}?v={{ THEME_ASSET_HASHES['js/dynamic-dates.js'] }}{% endif %}" defer></script>
+  <script src="{{ SITEURL }}/theme/js/event-card-animation.js{% if THEME_ASSET_HASHES and THEME_ASSET_HASHES.get('js/event-card-animation.js') %}?v={{ THEME_ASSET_HASHES['js/event-card-animation.js'] }}{% endif %}" defer></script>
 </body>
 </html>
