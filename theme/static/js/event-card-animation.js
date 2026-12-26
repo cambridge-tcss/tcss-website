@@ -1,4 +1,4 @@
-const mobileViewport = window.matchMedia("(max-width: 768px)");
+const mobileViewport = window.matchMedia("(max-width: 48rem)");
 let eventCardObserver;
 
 function updateEventCardObserver() {

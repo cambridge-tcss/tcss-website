@@ -33,6 +33,11 @@ html, body {
   height: 100%;
 }
 
+/* Reserve scrollbar gutter space to prevent layout shift */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: var(--font-sans);
   color: var(--color-text-main);
@@ -52,7 +57,8 @@ main {
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 2.5rem 1.5em;
-  padding-top: 1rem
+  padding-top: 1rem;
+  overflow-x: hidden; /* Prevents rogue images/tables from expanding the viewport */
 }
 
 /* ==========================================================================
@@ -226,13 +232,6 @@ footer a:hover {
    CONTENT BODY & IMAGE RESET (Prevents page content from distorting layout)
    ========================================================================== */
 
-/* Keep main content area tightly bound */
-main {
-  width: 100%;
-  max-width: var(--max-width);
-  overflow-x: hidden; /* Prevents rogue images/tables from expanding the viewport */
-}
-
 /* Constrain all images inside article and page bodies */
 main img {
   max-width: 100%;    /* Ensures image never expands wider than its text column */
@@ -240,11 +239,6 @@ main img {
   display: block;     /* Removes baseline alignment gaps */
   margin: 1.5rem auto; /* Centers inline images with top/bottom spacing */
   border-radius: 8px; /* Clean modern framing */
-}
-
-/* lock scroll bar space occupation */
-html {
-  overflow-y: scroll;
 }
 
 /* ==========================================================================
@@ -360,8 +354,8 @@ so the gap below the page title on location guide page looks consistent */
 
 .index-mailing-list {
   display: inline-block;
-  background-color: #0056b3;
-  color: #f8fafc;
+  background-color: var(--color-accent);
+  color: var(--color-bg-light);
   padding: 0.5rem;
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
@@ -414,27 +408,6 @@ so the gap below the page title on location guide page looks consistent */
   margin: 0 auto 0.5rem;
   border-radius: 0;
 }
-
-.social-links {
-  margin-top: 1rem;
-}
-
-.social-links h2 {
-  margin-bottom: 1rem;
-}
-
-.social-link-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  list-style: none;
-}
-
-.social-link-list a {
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
 
 
 
@@ -510,7 +483,7 @@ so the gap below the page title on location guide page looks consistent */
   transition: border-color 0.2s ease, transform 0.2s ease; /* Smoothly animates color and movement without touching the text */
 }
 
-@media (min-width: 769px) {
+@media (width > 48rem) {
   /* Shift the entire bracket slightly outward and change color on hover. */
   .event-card--upcoming:hover::before,
   .event-card--upcoming:hover::after,
@@ -521,7 +494,7 @@ so the gap below the page title on location guide page looks consistent */
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48rem) {
   .event-card--upcoming::before,
   .event-card--upcoming::after,
   .blog-summary-card::before,
@@ -538,7 +511,7 @@ so the gap below the page title on location guide page looks consistent */
   }
 }
 
-/* Keep today's event bracket neon green, including during hover/animation. */
+/* Keep today's event bracket glowing cyan, including during hover/animation. */
 .event-card--upcoming.event-card--istoday::before,
 .event-card--upcoming.event-card--istoday::after {
   border-color: var(--color-accent-vivid);
@@ -693,12 +666,6 @@ so the gap below the page title on location guide page looks consistent */
   .blog-summary-card::before,
   .blog-summary-card::after {
     width: 0.35rem; /* Slightly shorten bracket arms on mobile */
-  }
-
-  /* Force meta details (Date, Time, Location) to stack vertically */
-  .event-details {
-    flex-direction: column;
-    gap: 0.25rem;
   }
 }
 
