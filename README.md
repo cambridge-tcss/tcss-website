@@ -74,6 +74,8 @@ Useful commands when working locally on templates, styles, `pelicanconf.py`, or 
    ```bash
    .venv/bin/pelican -lr content
    ```
+   > **Note:** Local builds and tests use `pelicanconf.py` (`SITEURL = ""`), so Pelican prints `Feeds generated without SITEURL or FEED_DOMAIN set properly may not be valid`. This is expected and harmless—Atom feeds stay enabled locally so `/feeds/` can be previewed, while production deployments use `publishconf.py` with the live `SITEURL`.
+  
 3. **Full local preview** (builds the Pelican site, optimizes content images, compiles the Constitution PDF into `output/`, and serves the complete site at `http://127.0.0.1:8000`):
    ```bash
    .venv/bin/python scripts/serve_local.py
@@ -82,8 +84,6 @@ Useful commands when working locally on templates, styles, `pelicanconf.py`, or 
    ```bash
    .venv/bin/python -m unittest discover -s tests -v
    ```
-
-> **Note:** Local builds and tests use `pelicanconf.py` (`SITEURL = ""`), so Pelican prints `Feeds generated without SITEURL or FEED_DOMAIN set properly may not be valid`. This is expected and harmless—Atom feeds stay enabled locally so `/feeds/` can be previewed, while production deployments use `publishconf.py` with the live `SITEURL`.
 
 ### Miscellaneous
 
