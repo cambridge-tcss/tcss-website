@@ -31,6 +31,7 @@ Committee members do not need to edit Markdown files on GitHub or install local 
 
 * **Inserting images into body text** (*Events*, *Blog Posts*, *About Us*, *Location Guides*): Pasting screenshots or images directly from the clipboard uploads them into the section's media folder with generic names (`image.png`, `image-1.png`, etc.). To keep descriptive filenames—or avoid colliding with an existing filename—save/rename the image on your computer first and insert it by pressing `/` in the editor and choosing **Image**.
 * **Uploading media directly:** You can also upload images via the **Media** folders in the sidebar, or directly when picking a logo or icon in **Sponsors** and **Social Links**.
+* **Keep image sizes small:** Large PNG and JPEG uploads are automatically resized and converted to WebP at deploy time, though uploading reasonably sized images still helps keep the git repository tidy.
 
 ---
 
@@ -47,6 +48,7 @@ Both sections are managed directly in **Pages CMS**:
 
 * **Dynamic dates & copyright year:** Upcoming/past event listings, the today highlight, and the footer copyright year update automatically in the browser (with build-time defaults for crawlers and non-JS visitors).
 * **Constitution PDF:** Updating the Constitution via **Constitution** in Pages CMS automatically recompiles `constitution.pdf`; the latest PDF will be available to download from the **About Us** page 1–2 minutes after saving.
+* **Image optimization:** During deployment, large PNG and JPEG uploads in the Events, Blog, Location Guides, and About Us media folders are automatically resized (up to 1600 px) and converted to WebP in the published site—leaving sponsor logos, social icons, and source files in Pages CMS untouched.
 
 ---
 
@@ -72,11 +74,15 @@ Useful commands when working locally on templates, styles, `pelicanconf.py`, or 
    ```bash
    .venv/bin/pelican -lr content
    ```
-3. **Full local preview** (builds the Pelican site, compiles the Constitution PDF into `output/`, and serves the complete site at `http://127.0.0.1:8000`):
+3. **Full local preview** (builds the Pelican site, optimizes content images, compiles the Constitution PDF into `output/`, and serves the complete site at `http://127.0.0.1:8000`):
    ```bash
    .venv/bin/python scripts/serve_local.py
    ```
-4. **Run the unit tests** (checks `pelicanconf.py` and the Constitution PDF builder):
+4. **Run the unit tests** (checks `pelicanconf.py`, image optimization, and the Constitution PDF builder):
    ```bash
    .venv/bin/python -m unittest discover -s tests -v
    ```
+
+### Miscellaneous
+
+* **Intentional `/pages/` Easter Egg:** `content/extra/pages-index.html` (mapped to `pages/index.html` via `EXTRA_PATH_METADATA` in `pelicanconf.py`) acts as an index placeholder for `/pages/`—preventing visitors from hitting an unstyled directory listing (on local/indexed servers) or an unstyled 404 page (on GitHub Pages)—and serves as a light-hearted rickroll deterrent for curious visitors poking around for "broken" bare directory links. It is unlinked anywhere on the site and harmless; you can replace it (e.g. with a redirect to `/`) or remove it by deleting `content/extra/pages-index.html` and its `EXTRA_PATH_METADATA` entry in `pelicanconf.py`.
