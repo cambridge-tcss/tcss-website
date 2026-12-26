@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from scripts.optimize_images import optimize_images
+from scripts.optimize_images import MAX_DIMENSION, MIN_BYTES, optimize_images
 
 
 def _write_noisy_png(path: Path, size: tuple[int, int], mode: str = "RGB") -> None:
@@ -32,7 +32,7 @@ class TestOptimizeImages(unittest.TestCase):
 
             png_path = media_dir / "talk photo.png"
             _write_noisy_png(png_path, (300, 300))
-            self.assertGreater(png_path.stat().st_size, 50 * 1024)
+            self.assertGreater(png_path.stat().st_size, MIN_BYTES)
 
             event_html = events_dir / "talk.html"
             event_html.write_text(
@@ -73,12 +73,14 @@ class TestOptimizeImages(unittest.TestCase):
             images_dir.mkdir(parents=True)
             blog_dir.mkdir(parents=True)
 
+            oversized_w = MAX_DIMENSION + 800
             big_rgba = images_dir / "banner.png"
-            _write_noisy_png(big_rgba, (2400, 1200), mode="RGBA")
+            _write_noisy_png(big_rgba, (oversized_w, oversized_w // 2), mode="RGBA")
 
+            jpg_w = MAX_DIMENSION + 400
             exif_jpg = blog_dir / "rotated.jpg"
-            # Landscape pixels (2000x1000) with EXIF Orientation=6 (rotate 90 CW -> 1000x2000 portrait)
-            img = Image.new("RGB", (2000, 1000), color=(40, 120, 200))
+            # Landscape pixels with EXIF Orientation=6 (rotate 90 CW -> portrait)
+            img = Image.new("RGB", (jpg_w, jpg_w // 2), color=(40, 120, 200))
             exif = img.getexif()
             exif[274] = 6
             img.save(exif_jpg, format="JPEG", quality=95, exif=exif)
@@ -89,11 +91,11 @@ class TestOptimizeImages(unittest.TestCase):
             self.assertIn("static/blog_media/rotated.jpg", renamed)
 
             with Image.open(images_dir / "banner.webp") as res_rgba:
-                self.assertEqual(res_rgba.size, (1600, 800))
+                self.assertEqual(res_rgba.size, (MAX_DIMENSION, MAX_DIMENSION // 2))
                 self.assertEqual(res_rgba.mode, "RGBA")
 
             with Image.open(blog_dir / "rotated.webp") as res_jpg:
-                self.assertEqual(res_jpg.size, (800, 1600))
+                self.assertEqual(res_jpg.size, (MAX_DIMENSION // 2, MAX_DIMENSION))
                 self.assertGreater(res_jpg.height, res_jpg.width)
 
     def test_skip_rules_for_small_logos_svg_animated_and_existing_webp(self) -> None:

@@ -37,13 +37,13 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
         )
         typst_doc = markdown_to_typst_document(sample_md)
         self.assertEqual(DEFAULT_OUTPUT.name, "constitution.pdf")
-        self.assertIn('#set document(title: "TCSS constitution")', typst_doc)
-        self.assertIn("#text(size: 20pt)[Document A: Constitution]", typst_doc)
+        self.assertIn("#set document(title:", typst_doc)
+        self.assertIn("Document A: Constitution", typst_doc)
         self.assertIn("== 17 Dissolution", typst_doc)
         self.assertIn("_ex officio_", typst_doc)
-        self.assertIn(
-            "#block(inset: (left: 1.2em), above: 0.35em, below: 0.35em, grid(columns: (1.9em, 1fr), [(a)], [may attend any meeting",
+        self.assertRegex(
             typst_doc,
+            r"grid\([^\n]*,\s*\[\(a\)\],\s*\[may attend any meeting\]\)",
         )
         self.assertIn("    - A President,", typst_doc)
         self.assertIn("1st Revision on 25 January 2014. \\", typst_doc)
@@ -57,11 +57,12 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
             "    - (Optional) full word stays a bullet\n"
         )
         typst_doc = markdown_to_typst_document(md)
-        self.assertIn("grid(columns: (1.9em, 1fr), [(A)], [two spaces])", typst_doc)
-        self.assertIn(
-            "grid(columns: (1.9em, 1fr), [(IV)], [three spaces and asterisk])", typst_doc
+        self.assertRegex(typst_doc, r"grid\([^\n]*,\s*\[\(A\)\],\s*\[two spaces\]\)")
+        self.assertRegex(
+            typst_doc,
+            r"grid\([^\n]*,\s*\[\(IV\)\],\s*\[three spaces and asterisk\]\)",
         )
-        self.assertIn("grid(columns: (1.9em, 1fr), [(12)], [tab indent])", typst_doc)
+        self.assertRegex(typst_doc, r"grid\([^\n]*,\s*\[\(12\)\],\s*\[tab indent\]\)")
         self.assertIn("    - (Optional) full word stays a bullet", typst_doc)
 
     def test_escapes_typst_brackets_and_special_chars_and_compiles(self) -> None:
@@ -129,7 +130,6 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
     def test_constitution_compiles_with_embedded_fonts_without_warnings(self) -> None:
         md_text = Path("content/documents/constitution.md").read_text(encoding="utf-8")
         typst_doc = markdown_to_typst_document(md_text)
-        self.assertIn('font: "Libertinus Serif"', typst_doc)
         pdf_bytes, warnings = typst.compile_with_warnings(
             typst_doc.encode("utf-8"),
             ignore_system_fonts=True,

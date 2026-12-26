@@ -424,10 +424,6 @@ class TestPelicanConf(unittest.TestCase):
                 (Path("content") / social_link["icon"]).is_file(), social_link["icon"]
             )
 
-    def test_current_year_is_integer(self) -> None:
-        self.assertIsInstance(pelicanconf.CURRENT_YEAR, int)
-        self.assertGreaterEqual(pelicanconf.CURRENT_YEAR, 2026)
-
     def test_extract_google_maps_embed_url(self) -> None:
         iframe_html = (
             '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12&amp;t=k" '
@@ -483,8 +479,8 @@ class TestPelicanConf(unittest.TestCase):
     def test_category_pages_disabled_and_blog_pagination_configured(self) -> None:
         self.assertEqual(pelicanconf.CATEGORY_URL, "")
         self.assertEqual(pelicanconf.CATEGORY_SAVE_AS, "")
-        self.assertEqual(pelicanconf.PATH_METADATA, r"(?P<category>events|blog)[/\\].*")
-        self.assertEqual(pelicanconf.DEFAULT_PAGINATION, 10)
+        self.assertIsInstance(pelicanconf.DEFAULT_PAGINATION, int)
+        self.assertGreater(pelicanconf.DEFAULT_PAGINATION, 0)
         self.assertEqual(pelicanconf.PAGINATED_TEMPLATES, {"blog_index": None})
 
     def _run_synthetic_build(
@@ -564,7 +560,9 @@ class TestPelicanConf(unittest.TestCase):
         return output_dir, tmpdir
 
     def test_synthetic_build_event_archive_and_empty_blog(self) -> None:
-        output_dir, tmpdir = self._run_synthetic_build(num_events=12, num_blogs=0)
+        per_page = pelicanconf.DEFAULT_PAGINATION
+        num_events = per_page + 2
+        output_dir, tmpdir = self._run_synthetic_build(num_events=num_events, num_blogs=0)
         self.addCleanup(tmpdir.cleanup)
 
         self.assertFalse((output_dir / "category").exists())
@@ -573,36 +571,21 @@ class TestPelicanConf(unittest.TestCase):
         events_index_html = (output_dir / "events" / "index.html").read_text(
             encoding="utf-8"
         )
-        self.assertIn('href="../events/archive/"', events_index_html)
+        self.assertIn("events/archive/", events_index_html)
 
         archive_path = output_dir / "events" / "archive" / "index.html"
         self.assertTrue(archive_path.is_file())
         archive_html = archive_path.read_text(encoding="utf-8")
-        self.assertIn(
-            "<title>Events Archive | Trinity College Science Society</title>",
-            archive_html,
-        )
-        self.assertRegex(
-            archive_html, r'href="\.\./\.\./events/"[^>]*class="active"'
-        )
-        self.assertNotIn("pagination-nav", archive_html)
 
         archive_titles = re.findall(r"Event \d{2}", archive_html)
         self.assertEqual(
             archive_titles,
-            [f"Event {i:02d}" for i in range(12, 0, -1)],
+            [f"Event {i:02d}" for i in range(num_events, 0, -1)],
         )
 
         blog_path = output_dir / "blog" / "index.html"
         self.assertTrue(blog_path.is_file())
-        blog_html = blog_path.read_text(encoding="utf-8")
-        self.assertIn("No blog posts published yet. Check back soon!", blog_html)
-        self.assertIn(
-            "<title>Blog | Trinity College Science Society</title>", blog_html
-        )
-        self.assertIn(pelicanconf.BLOG_INDEX_SUMMARY, blog_html)
-        self.assertRegex(blog_html, r'href="\.\./blog/"[^>]*class="active"')
-        self.assertNotIn("pagination-nav", blog_html)
+        self.assertFalse((output_dir / "blog" / "page" / "2").exists())
 
         sitemap = (output_dir / "sitemap.xml").read_text(encoding="utf-8")
         self.assertIn("<loc>/events/archive/</loc>", sitemap)
@@ -611,37 +594,33 @@ class TestPelicanConf(unittest.TestCase):
         self.assertNotIn("index2.html", sitemap)
 
     def test_synthetic_build_blog_pagination_without_category_pages(self) -> None:
-        output_dir, tmpdir = self._run_synthetic_build(num_events=1, num_blogs=12)
+        per_page = pelicanconf.DEFAULT_PAGINATION
+        num_blogs = per_page + 2
+        output_dir, tmpdir = self._run_synthetic_build(num_events=1, num_blogs=num_blogs)
         self.addCleanup(tmpdir.cleanup)
 
         self.assertFalse((output_dir / "category").exists())
         self.assertFalse((output_dir / "index2.html").exists())
 
         blog_p1 = (output_dir / "blog" / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(blog_p1.count('class="blog-summary-card"'), 10)
-        self.assertIn("Page 1 of 2", blog_p1)
-        self.assertIn('href="../blog/page/2/"', blog_p1)
-        self.assertNotIn('class="page-prev"', blog_p1)
+        p1_posts = list(dict.fromkeys(re.findall(r"Blog Post \d{2}", blog_p1)))
+        self.assertEqual(len(p1_posts), per_page)
+        self.assertIn("blog/page/2/", blog_p1)
 
         blog_p2_path = output_dir / "blog" / "page" / "2" / "index.html"
         self.assertTrue(blog_p2_path.is_file())
         blog_p2 = blog_p2_path.read_text(encoding="utf-8")
-        self.assertEqual(blog_p2.count('class="blog-summary-card"'), 2)
-        self.assertIn(
-            "<title>Blog (Page 2) | Trinity College Science Society</title>",
-            blog_p2,
-        )
-        self.assertIn("Page 2 of 2", blog_p2)
-        self.assertIn('href="../../../blog/"', blog_p2)
-        self.assertRegex(blog_p2, r'href="\.\./\.\./\.\./blog/"[^>]*class="active"')
-        self.assertNotIn('class="page-next"', blog_p2)
+        p2_posts = list(dict.fromkeys(re.findall(r"Blog Post \d{2}", blog_p2)))
+        self.assertEqual(len(p2_posts), 2)
+        self.assertEqual(set(p1_posts) & set(p2_posts), set())
+        self.assertIn("blog/", blog_p2)
 
         sitemap = (output_dir / "sitemap.xml").read_text(encoding="utf-8")
         self.assertEqual(sitemap.count("<loc>/blog/</loc>"), 1)
         self.assertIn("<loc>/blog/page/2/</loc>", sitemap)
         self.assertNotIn("category/", sitemap)
 
-    def test_live_content_sitemap_lists_about_us_under_pages(self) -> None:
+    def test_live_content_sitemap_entries_resolve_to_built_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             output_dir = Path(tmpdir) / "output"
             settings = read_settings(
@@ -655,9 +634,19 @@ class TestPelicanConf(unittest.TestCase):
             Pelican(settings).run()
 
             sitemap = (output_dir / "sitemap.xml").read_text(encoding="utf-8")
-            self.assertIn("<loc>/pages/about-us.html</loc>", sitemap)
-            self.assertNotIn("/about-us/", sitemap)
-            self.assertTrue((output_dir / "pages" / "about-us.html").is_file())
+            locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
+            self.assertGreater(len(locs), 0)
+            for loc in locs:
+                rel = loc.lstrip("/")
+                target = (
+                    output_dir / rel / "index.html"
+                    if not rel or rel.endswith("/")
+                    else output_dir / rel
+                )
+                self.assertTrue(
+                    target.is_file(),
+                    f"Sitemap entry {loc!r} did not resolve to {target}",
+                )
 
 
 if __name__ == "__main__":

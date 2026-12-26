@@ -13,36 +13,36 @@ DOCUMENT_TITLE = "TCSS constitution"
 TYPST_PREAMBLE = f"""#set document(title: "{DOCUMENT_TITLE}")
 #set page(
   paper: "a4",
-  margin: (top: 2.2cm, bottom: 2.4cm, left: 2.2cm, right: 2.2cm),
+  margin: (top: 2.6cm, bottom: 2.6cm, left: 3.2cm, right: 3.2cm),
   numbering: "1",
   number-align: center,
 )
 #set text(
   // Libertinus Serif is embedded in the pinned typst wheel for deterministic pagination across macOS and ubuntu-latest.
   font: "Libertinus Serif",
-  size: 10.5pt,
+  size: 11pt,
   lang: "en",
 )
-#set par(leading: 0.52em, spacing: 0.65em)
-#set enum(spacing: 0.55em)
-#set list(spacing: 0.45em)
+#set par(leading: 0.62em, spacing: 1.05em)
+#set enum(spacing: 1.0em)
+#set list(spacing: 0.8em)
 #show heading.where(level: 2): it => block(
-  above: 1.6em,
-  below: 0.65em,
+  above: 1.8em,
+  below: 0.75em,
+  sticky: true,
+  text(size: 12pt, weight: "bold", it.body),
+)
+#show heading.where(level: 3): it => block(
+  above: 1.4em,
+  below: 0.7em,
   sticky: true,
   text(size: 11pt, weight: "bold", it.body),
 )
-#show heading.where(level: 3): it => block(
-  above: 1.2em,
-  below: 0.5em,
-  sticky: true,
-  text(size: 10.5pt, weight: "bold", it.body),
-)
 #show heading.where(level: 4): it => block(
-  above: 1em,
-  below: 0.4em,
+  above: 1.2em,
+  below: 0.65em,
   sticky: true,
-  text(size: 10.5pt, weight: "bold", style: "italic", it.body),
+  text(size: 11pt, style: "italic", it.body),
 )
 """
 
@@ -322,7 +322,7 @@ def _format_blockquote(quote_lines: list[str]) -> str:
     rendered = "#linebreak()".join(_convert_inline(line) for line in quote_lines)
     return (
         "#block(inset: (left: 1em), stroke: (left: 2pt + luma(180)), "
-        f"above: 0.5em, below: 0.5em)[{rendered}]"
+        f"above: 1.05em, below: 1.05em)[{rendered}]"
     )
 
 
@@ -395,7 +395,7 @@ def markdown_to_typst_document(md_text: str) -> str:
             label = _escape_typst_text(labeled_match.group(1))
             content = _convert_inline(labeled_match.group(2))
             typst_lines.append(
-                "    #block(inset: (left: 1.2em), above: 0.35em, below: 0.35em, "
+                "    #block(inset: (left: 1.2em), above: 0.85em, below: 0.85em, "
                 f"grid(columns: (1.9em, 1fr), [{label}], [{content}]))"
             )
             continue

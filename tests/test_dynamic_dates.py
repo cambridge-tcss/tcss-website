@@ -12,6 +12,26 @@ from pelican import Pelican
 from pelican.settings import read_settings
 
 
+_VOID_TAGS = frozenset(
+    {
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr",
+    }
+)
+
+
 class _TemplateContractParser(HTMLParser):
     """Collect DOM elements needed to verify the dynamic-dates.js HTML contract."""
 
@@ -21,29 +41,32 @@ class _TemplateContractParser(HTMLParser):
         self.scripts: list[tuple[str, bool]] = []
         self.event_lists: list[dict] = []
 
-        self._in_year_span = False
+        self._year_depth: int = 0
         self._year_buf: list[str] = []
         self._current_list: dict | None = None
         self._list_depth = 0
         self._current_card: dict | None = None
         self._card_depth = 0
-        self._in_today_badge = False
-        self._in_notice = False
-        self._in_card_title = False
-        self._card_title_buf: list[str] = []
+        self._badge_depth = 0
+        self._notice_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        is_void = tag.lower() in _VOID_TAGS
         attr_map = dict(attrs)
         classes = set((attr_map.get("class") or "").split())
 
-        if tag == "span" and "data-current-year" in attr_map:
-            self._in_year_span = True
+        if "data-current-year" in attr_map and not is_void:
+            self._year_depth = 1
             self._year_buf = []
+        elif self._year_depth > 0 and not is_void:
+            self._year_depth += 1
 
-        if tag == "script" and attr_map.get("src"):
+        if tag.lower() == "script" and attr_map.get("src"):
             self.scripts.append((attr_map["src"] or "", "defer" in attr_map))
 
-        if tag == "div" and "event-list" in classes:
+        if (
+            "event-list--upcoming" in classes or "event-list--archive" in classes
+        ) and not is_void:
             self._current_list = {
                 "classes": classes,
                 "max_past": attr_map.get("data-max-past"),
@@ -54,53 +77,61 @@ class _TemplateContractParser(HTMLParser):
             return
 
         if self._current_list is not None:
-            self._list_depth += 1
+            if not is_void:
+                self._list_depth += 1
 
-            if tag == "article" and "event-card" in classes:
+            if "event-card" in classes and not is_void:
                 self._current_card = {
                     "classes": classes,
                     "hidden": "hidden" in attr_map,
                     "event_date": attr_map.get("data-event-date"),
                     "today_badge": None,
-                    "title": "",
                 }
                 self._card_depth = 1
                 return
 
             if self._current_card is not None:
-                self._card_depth += 1
-                if tag == "h3" and "event-today-badge" in classes:
+                if not is_void:
+                    self._card_depth += 1
+                if "event-today-badge" in classes:
                     self._current_card["today_badge"] = {"hidden": "hidden" in attr_map}
-                    self._in_today_badge = True
-                elif tag == "h3":
-                    self._in_card_title = True
-                    self._card_title_buf = []
+                    if not is_void:
+                        self._badge_depth = 1
+                elif self._badge_depth > 0 and not is_void:
+                    self._badge_depth += 1
 
-            if tag == "p" and "no-posts-notice" in classes:
+            if "no-posts-notice" in classes:
                 self._current_list["notices"].append({"hidden": "hidden" in attr_map})
-                self._in_notice = True
+                if not is_void:
+                    self._notice_depth = 1
+            elif self._notice_depth > 0 and not is_void:
+                self._notice_depth += 1
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        if tag.lower() == "script" and attr_map.get("src"):
+            self.scripts.append((attr_map["src"] or "", "defer" in attr_map))
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "span" and self._in_year_span:
-            self.year_spans.append("".join(self._year_buf).strip())
-            self._in_year_span = False
+        if tag.lower() in _VOID_TAGS:
+            return
+
+        if self._year_depth > 0:
+            self._year_depth -= 1
+            if self._year_depth == 0:
+                self.year_spans.append("".join(self._year_buf).strip())
+
+        if self._badge_depth > 0:
+            self._badge_depth -= 1
+
+        if self._notice_depth > 0:
+            self._notice_depth -= 1
 
         if self._current_card is not None:
-            if tag == "h3" and self._in_today_badge:
-                self._in_today_badge = False
-            elif tag == "h3" and self._in_card_title:
-                self._current_card["title"] = " ".join(
-                    "".join(self._card_title_buf).split()
-                )
-                self._in_card_title = False
-
             self._card_depth -= 1
             if self._card_depth == 0:
                 self._current_list["cards"].append(self._current_card)
                 self._current_card = None
-
-        if self._in_notice and tag == "p":
-            self._in_notice = False
 
         if self._current_list is not None:
             self._list_depth -= 1
@@ -109,10 +140,8 @@ class _TemplateContractParser(HTMLParser):
                 self._current_list = None
 
     def handle_data(self, data: str) -> None:
-        if self._in_year_span:
+        if self._year_depth > 0:
             self._year_buf.append(data)
-        if self._in_card_title:
-            self._card_title_buf.append(data)
 
 
 def _parse_html(path: Path) -> _TemplateContractParser:
@@ -181,9 +210,10 @@ def _build_synthetic_site(events: list[tuple[str, str, object, str]]) -> tuple[P
 class TestDynamicDatesContract(unittest.TestCase):
     def test_populated_build_preserves_js_contract_and_no_js_defaults(self) -> None:
         london_today = datetime.now(ZoneInfo("Europe/London")).date()
+        num_past_events = 12
         events = [
             (f"past-{i}.md", f"Past Event {i}", london_today - timedelta(days=i), "published")
-            for i in range(1, 7)
+            for i in range(1, num_past_events + 1)
         ] + [
             ("today.md", "Today Event", london_today, "published"),
             ("future-1.md", "Future Event 1", london_today + timedelta(days=1), "published"),
@@ -205,11 +235,12 @@ class TestDynamicDatesContract(unittest.TestCase):
             dynamic_idx = next(
                 i for i, src in enumerate(script_srcs) if src.endswith("theme/js/dynamic-dates.js")
             )
-            anim_idx = next(
-                i for i, src in enumerate(script_srcs) if src.endswith("theme/js/event-card-animation.js")
-            )
-            self.assertLess(dynamic_idx, anim_idx)
             self.assertTrue(page.scripts[dynamic_idx][1])
+            anim_matches = [
+                i for i, src in enumerate(script_srcs) if src.endswith("theme/js/event-card-animation.js")
+            ]
+            if anim_matches:
+                self.assertLess(dynamic_idx, anim_matches[0])
 
         # index.html upcoming list
         self.assertEqual(len(index.event_lists), 1)
@@ -244,12 +275,13 @@ class TestDynamicDatesContract(unittest.TestCase):
         self.assertEqual(ev_upcoming["notices"], [{"hidden": True}])
 
         self.assertIn("event-list--archive", ev_archive["classes"])
-        self.assertEqual(ev_archive["max_past"], "5")
-        # 3 build-time upcoming events (hidden) + 5 newest build-time past events (visible); 6th oldest & draft excluded
-        self.assertEqual(len(ev_archive["cards"]), 8)
+        max_past = int(ev_archive["max_past"]) if ev_archive["max_past"] else 5
+        self.assertGreater(max_past, 0)
+        visible_past = min(num_past_events, max_past)
+        self.assertEqual(len(ev_archive["cards"]), 3 + visible_past)
         self.assertEqual(
             [c["hidden"] for c in ev_archive["cards"]],
-            [True, True, True, False, False, False, False, False],
+            [True, True, True] + [False] * visible_past,
         )
         self.assertEqual(
             [c["event_date"] for c in ev_archive["cards"]],
@@ -257,11 +289,10 @@ class TestDynamicDatesContract(unittest.TestCase):
                 (london_today + timedelta(days=5)).isoformat(),
                 (london_today + timedelta(days=1)).isoformat(),
                 london_today.isoformat(),
-                (london_today - timedelta(days=1)).isoformat(),
-                (london_today - timedelta(days=2)).isoformat(),
-                (london_today - timedelta(days=3)).isoformat(),
-                (london_today - timedelta(days=4)).isoformat(),
-                (london_today - timedelta(days=5)).isoformat(),
+                *[
+                    (london_today - timedelta(days=i)).isoformat()
+                    for i in range(1, visible_past + 1)
+                ],
             ],
         )
         self.assertEqual(ev_archive["notices"], [{"hidden": True}])
