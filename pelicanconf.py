@@ -371,7 +371,6 @@ STATIC_PATHS = ["static", "extra", "cms"]
 ARTICLE_EXCLUDES = ["cms"]
 PAGE_EXCLUDES = ["cms"]
 EXTRA_PATH_METADATA = {
-    "extra/favicon.ico": {"path": "favicon.ico"},
     "extra/googlec08cdfc542823a7d.html": {"path": "googlec08cdfc542823a7d.html"},
     "extra/pages-index.html": {
         "path": "pages/index.html"
