@@ -12,6 +12,6 @@
   {
     "name": "RSS / Atom Feed",
     "icon": "/static/social_logos/rss_white.svg",
-    "url": "/feeds/all.atom.xml"
+    "url": "/feeds/"
   }
 ]

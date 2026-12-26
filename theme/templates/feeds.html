@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="feeds-page">
+  <h2 class="page-title">Web Feeds (Atom / RSS)</h2>
+
+  <section class="feed-explainer" aria-labelledby="feed-explainer-heading">
+    <h3 id="feed-explainer-heading">Subscribe without algorithms or accounts</h3>
+    <p>
+      Web feeds let you follow <strong>{{ SITENAME }}</strong> in any feed reader app
+      (such as NetNewsWire, Feedly, or Inoreader). Copy one of the feed URLs below and
+      paste it into your reader to receive new talks and blog posts automatically.
+    </p>
+    <p>
+      New to web feeds? Learn more at
+      <a class="content-link" href="https://aboutfeeds.com/" target="_blank" rel="noopener noreferrer">About Feeds</a>.
+    </p>
+  </section>
+
+  {% set feed_base = (FEED_DOMAIN or '').rstrip('/') %}
+  <section class="feeds-section" aria-labelledby="available-feeds-heading">
+    <h3 id="available-feeds-heading">Available Feeds</h3>
+
+    {% if FEED_ALL_ATOM or (CATEGORY_FEED_ATOM and categories) %}
+      <div class="feed-list">
+        {% if FEED_ALL_ATOM %}
+          {% set all_feed_url = feed_base ~ '/' ~ (FEED_ALL_ATOM_URL if FEED_ALL_ATOM_URL else FEED_ALL_ATOM) %}
+          <article class="feed-subscribe-card">
+            <h4>All Updates</h4>
+            <p>Every published event and blog post from TCSS.</p>
+            <div class="feed-url-row">
+              <code class="feed-url-code">{{ all_feed_url }}</code>
+              <button type="button" class="feed-copy-btn" data-copy-url="{{ all_feed_url }}">Copy URL</button>
+            </div>
+            <p class="feed-raw-link">
+              <a class="content-link" href="{{ all_feed_url }}" type="application/atom+xml">Open Atom XML</a>
+            </p>
+          </article>
+        {% endif %}
+
+        {% if CATEGORY_FEED_ATOM and categories %}
+          {% for cat, cat_articles in categories|sort(attribute='0.slug') %}
+            {% set cat_feed_url = feed_base ~ '/' ~ (CATEGORY_FEED_ATOM_URL.format(slug=cat.slug) if CATEGORY_FEED_ATOM_URL else CATEGORY_FEED_ATOM.format(slug=cat.slug)) %}
+            <article class="feed-subscribe-card">
+              <h4>{{ cat.name|title }} Only <span class="feed-badge">{{ cat_articles|length }}</span></h4>
+              <p>Updates from the {{ cat.name|lower }} section.</p>
+              <div class="feed-url-row">
+                <code class="feed-url-code">{{ cat_feed_url }}</code>
+                <button type="button" class="feed-copy-btn" data-copy-url="{{ cat_feed_url }}">Copy URL</button>
+              </div>
+              <p class="feed-raw-link">
+                <a class="content-link" href="{{ cat_feed_url }}" type="application/atom+xml">Open Atom XML</a>
+              </p>
+            </article>
+          {% endfor %}
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="no-posts-notice">No feeds are currently configured.</p>
+    {% endif %}
+  </section>
+
+  {% set published_articles = articles|selectattr('status', 'equalto', 'published')|sort(attribute='date', reverse=True)|list %}
+  <section class="feeds-section" aria-labelledby="recent-items-heading">
+    <h3 id="recent-items-heading">Recent Items</h3>
+    {% if published_articles %}
+      <div class="feed-recent-list">
+        {% for article in published_articles[:10] %}
+          <article class="feed-recent-card">
+            <h4><a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a></h4>
+            <div class="feed-meta">
+              {% if article.date %}
+                <time datetime="{{ article.date.isoformat() }}">{{ article.date.strftime('%d %B %Y') }}</time>
+              {% endif %}
+              {% if article.category %}
+                <span class="feed-badge">{{ article.category.name|title }}</span>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="no-posts-notice">No published items yet.</p>
+    {% endif %}
+  </section>
+</section>
+
+<script>
+  document.querySelectorAll('.feed-copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var raw = btn.getAttribute('data-copy-url') || '';
+      var fullUrl = new URL(raw, window.location.origin).href;
+      var finish = function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(function () {
+          btn.textContent = original;
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).then(finish).catch(finish);
+      } else {
+        var area = document.createElement('textarea');
+        area.value = fullUrl;
+        area.setAttribute('readonly', '');
+        area.style.position = 'absolute';
+        area.style.left = '-9999px';
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(area);
+        finish();
+      }
+    });
+  });
+</script>
+{% endblock %}

@@ -317,11 +317,37 @@ def write_blog_index(generator, writer):
     )
 
 
+FEEDS_INDEX_TITLE = "Web Feeds"
+FEEDS_INDEX_SUMMARY = (
+    "Subscribe to Trinity College Science Society (TCSS) talks, events, and "
+    "blog posts via Atom / RSS web feeds."
+)
+
+
+def write_feeds_index(generator, writer):
+    """Render /feeds/ directory page listing available Atom feeds."""
+    if getattr(generator, "_feeds_index_written", False):
+        return
+    generator._feeds_index_written = True
+
+    writer.write_file(
+        "feeds/index.html",
+        generator.get_template("feeds"),
+        generator.context,
+        relative_urls=generator.settings["RELATIVE_URLS"],
+        template_name="feeds",
+        url="feeds/",
+        page_title=FEEDS_INDEX_TITLE,
+        page_summary=FEEDS_INDEX_SUMMARY,
+    )
+
+
 def register():
     signals.article_generator_finalized.connect(add_event_status)
     signals.article_generator_finalized.connect(deduplicate_article_slugs)
     signals.article_generator_finalized.connect(link_related_blogs)
     signals.article_writer_finalized.connect(write_blog_index)
+    signals.article_writer_finalized.connect(write_feeds_index)
 
 
 register()

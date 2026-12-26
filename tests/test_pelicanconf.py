@@ -2,6 +2,7 @@ import json
 import re
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
@@ -817,6 +818,53 @@ class TestPelicanConf(unittest.TestCase):
                     generated_feeds,
                     f"Feed links on {rel_page} did not match generated feeds",
                 )
+
+    def test_feeds_index_page_lists_active_feeds_and_resolves(self) -> None:
+        self.assertFalse(Path("theme/static/feed.xsl").exists())
+
+        class _FeedsPageParser(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__(convert_charrefs=True)
+                self.feed_hrefs: list[str] = []
+                self.has_footer = False
+
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                attr_map = dict(attrs)
+                if tag.lower() == "footer":
+                    self.has_footer = True
+                elif tag.lower() == "a" and attr_map.get("type") == "application/atom+xml":
+                    self.feed_hrefs.append(attr_map.get("href") or "")
+
+        for settings_file, num_blogs in (("pelicanconf.py", 0), ("publishconf.py", 1)):
+            out_dir, tmpdir = self._run_synthetic_build(
+                num_events=1, num_blogs=num_blogs, settings_file=settings_file
+            )
+            self.addCleanup(tmpdir.cleanup)
+
+            feeds_index = out_dir / "feeds" / "index.html"
+            self.assertTrue(feeds_index.is_file())
+
+            sitemap = (out_dir / "sitemap.xml").read_text(encoding="utf-8")
+            self.assertIn("/feeds/", sitemap)
+
+            parser = _FeedsPageParser()
+            parser.feed(feeds_index.read_text(encoding="utf-8"))
+            parser.close()
+            self.assertTrue(parser.has_footer)
+
+            settings = read_settings(settings_file)
+            feed_domain = (settings.get("FEED_DOMAIN") or "").rstrip("/")
+            prefix = f"{feed_domain}/" if feed_domain else "/"
+
+            advertised = {href.removeprefix(prefix) for href in parser.feed_hrefs}
+            generated_files = list((out_dir / "feeds").rglob("*.atom.xml"))
+            generated_paths = {p.relative_to(out_dir).as_posix() for p in generated_files}
+            self.assertEqual(advertised, generated_paths)
+
+            for feed_file in generated_files:
+                raw = feed_file.read_text(encoding="utf-8")
+                self.assertNotIn("<?xml-stylesheet", raw)
+                self.assertEqual(ET.fromstring(raw).tag, "{http://www.w3.org/2005/Atom}feed")
 
 
 if __name__ == "__main__":

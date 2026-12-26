@@ -83,6 +83,8 @@ Useful commands when working locally on templates, styles, `pelicanconf.py`, or 
    .venv/bin/python -m unittest discover -s tests -v
    ```
 
+> **Note:** Local builds and tests use `pelicanconf.py` (`SITEURL = ""`), so Pelican prints `Feeds generated without SITEURL or FEED_DOMAIN set properly may not be valid`. This is expected and harmless—Atom feeds stay enabled locally so `/feeds/` can be previewed, while production deployments use `publishconf.py` with the live `SITEURL`.
+
 ### Miscellaneous
 
 * **Intentional `/pages/` Easter Egg:** `content/extra/pages-index.html` (mapped to `pages/index.html` via `EXTRA_PATH_METADATA` in `pelicanconf.py`) acts as an index placeholder for `/pages/`—preventing visitors from hitting an unstyled directory listing (on local/indexed servers) or an unstyled 404 page (on GitHub Pages)—and serves as a light-hearted rickroll deterrent for curious visitors poking around for "broken" bare directory links. It is unlinked anywhere on the site and harmless; you can replace it (e.g. with a redirect to `/`) or remove it by deleting `content/extra/pages-index.html` and its `EXTRA_PATH_METADATA` entry in `pelicanconf.py`.
