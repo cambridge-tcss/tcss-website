@@ -11,13 +11,14 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.build_constitution_pdf import build_pdf
+from scripts.optimize_images import optimize_images
 
 OUTPUT_DIR = Path("output")
 PORT = 8000
 
 
 def build_local_site() -> None:
-    """Build HTML with Pelican, then generate the constitution PDF into output/."""
+    """Build HTML with Pelican, optimize content images, then build the constitution PDF."""
     subprocess.run(
         [
             sys.executable,
@@ -31,6 +32,7 @@ def build_local_site() -> None:
         ],
         check=True,
     )
+    optimize_images(OUTPUT_DIR)
     build_pdf()
 
 

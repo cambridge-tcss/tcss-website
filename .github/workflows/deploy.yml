@@ -39,6 +39,9 @@ jobs:
       - name: Build site
         run: pelican content --output output --settings publishconf.py
 
+      - name: Optimize images
+        run: python scripts/optimize_images.py
+
       - name: Cache constitution PDF
         id: constitution-cache
         uses: actions/cache@v4

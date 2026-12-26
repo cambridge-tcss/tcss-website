@@ -18,7 +18,8 @@ TYPST_PREAMBLE = f"""#set document(title: "{DOCUMENT_TITLE}")
   number-align: center,
 )
 #set text(
-  font: ("Georgia", "Liberation Serif", "Times New Roman"),
+  // Libertinus Serif is embedded in the pinned typst wheel for deterministic pagination across macOS and ubuntu-latest.
+  font: "Libertinus Serif",
   size: 10.5pt,
   lang: "en",
 )
@@ -437,7 +438,11 @@ def build_pdf(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_OUTPUT)
     md_text = source.read_text(encoding="utf-8")
     typst_source = markdown_to_typst_document(md_text)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    typst.compile(typst_source.encode("utf-8"), output=str(destination))
+    typst.compile(
+        typst_source.encode("utf-8"),
+        output=str(destination),
+        ignore_system_fonts=True,
+    )
 
 
 if __name__ == "__main__":

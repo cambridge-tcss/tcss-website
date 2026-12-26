@@ -641,6 +641,24 @@ class TestPelicanConf(unittest.TestCase):
         self.assertIn("<loc>/blog/page/2/</loc>", sitemap)
         self.assertNotIn("category/", sitemap)
 
+    def test_live_content_sitemap_lists_about_us_under_pages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            output_dir = Path(tmpdir) / "output"
+            settings = read_settings(
+                "pelicanconf.py",
+                override={
+                    "OUTPUT_PATH": str(output_dir),
+                    "CACHE_CONTENT": False,
+                    "LOAD_CONTENT_CACHE": False,
+                },
+            )
+            Pelican(settings).run()
+
+            sitemap = (output_dir / "sitemap.xml").read_text(encoding="utf-8")
+            self.assertIn("<loc>/pages/about-us.html</loc>", sitemap)
+            self.assertNotIn("/about-us/", sitemap)
+            self.assertTrue((output_dir / "pages" / "about-us.html").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

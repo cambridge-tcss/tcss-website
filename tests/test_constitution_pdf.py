@@ -2,6 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import typst
+
 from scripts.build_constitution_pdf import (
     DEFAULT_OUTPUT,
     build_pdf,
@@ -123,6 +125,17 @@ class TestConstitutionPdfBuilder(unittest.TestCase):
             data = out_pdf.read_bytes()
             self.assertTrue(data.startswith(b"%PDF-"))
             self.assertGreater(len(data), 10_000)
+
+    def test_constitution_compiles_with_embedded_fonts_without_warnings(self) -> None:
+        md_text = Path("content/documents/constitution.md").read_text(encoding="utf-8")
+        typst_doc = markdown_to_typst_document(md_text)
+        self.assertIn('font: "Libertinus Serif"', typst_doc)
+        pdf_bytes, warnings = typst.compile_with_warnings(
+            typst_doc.encode("utf-8"),
+            ignore_system_fonts=True,
+        )
+        self.assertEqual(warnings, [])
+        self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
 
 
 if __name__ == "__main__":

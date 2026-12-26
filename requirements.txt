@@ -20,3 +20,4 @@ six==1.17.0
 Unidecode==1.4.0
 watchfiles==1.2.0
 typst==0.15.2
+pillow==13.0.0
