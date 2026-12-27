@@ -10,13 +10,13 @@
     "url": "https://github.com/cambridge-tcss/tcss-website"
   },
   {
-    "name": "RSS / Atom Feed",
-    "icon": "/static/social_logos/rss_white.svg",
-    "url": "/feeds/"
-  },
-  {
     "name": "Mailing List",
     "icon": "/static/social_logos/mail_plus_white.svg",
     "url": "https://lists.cam.ac.uk/sympa/subscribe/trin-sci-soc?previous_action=info"
+  },
+  {
+    "name": "RSS / Atom Feed",
+    "icon": "/static/social_logos/rss_white.svg",
+    "url": "/feeds/"
   }
 ]
