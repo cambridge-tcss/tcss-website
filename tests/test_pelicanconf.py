@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from pelican import Pelican
 from pelican.settings import read_settings
+from PIL import Image
 
 import pelicanconf
 
@@ -79,7 +80,10 @@ class TestPelicanConf(unittest.TestCase):
 
     def test_slugs_are_scoped_per_category(self) -> None:
         event = _make_article(
-            "lab-tour", datetime(2026, 10, 1, tzinfo=UTC), "content/events/a.md", "events"
+            "lab-tour",
+            datetime(2026, 10, 1, tzinfo=UTC),
+            "content/events/a.md",
+            "events",
         )
         blog = _make_article(
             "lab-tour", datetime(2026, 10, 5, tzinfo=UTC), "content/blog/b.md", "blog"
@@ -419,7 +423,9 @@ class TestPelicanConf(unittest.TestCase):
     def test_live_sponsors_and_social_links_assets_exist(self) -> None:
         for sponsor in pelicanconf.SPONSORS:
             self.assertFalse(sponsor["logo"].startswith("/"))
-            self.assertTrue((Path("content") / sponsor["logo"]).is_file(), sponsor["logo"])
+            self.assertTrue(
+                (Path("content") / sponsor["logo"]).is_file(), sponsor["logo"]
+            )
 
         for social_link in pelicanconf.SOCIAL_LINKS:
             self.assertFalse(social_link["icon"].startswith("/"))
@@ -569,7 +575,9 @@ class TestPelicanConf(unittest.TestCase):
     def test_synthetic_build_event_archive_and_empty_blog(self) -> None:
         per_page = pelicanconf.DEFAULT_PAGINATION
         num_events = per_page + 2
-        output_dir, tmpdir = self._run_synthetic_build(num_events=num_events, num_blogs=0)
+        output_dir, tmpdir = self._run_synthetic_build(
+            num_events=num_events, num_blogs=0
+        )
         self.addCleanup(tmpdir.cleanup)
 
         self.assertFalse((output_dir / "category").exists())
@@ -603,7 +611,9 @@ class TestPelicanConf(unittest.TestCase):
     def test_synthetic_build_blog_pagination_without_category_pages(self) -> None:
         per_page = pelicanconf.DEFAULT_PAGINATION
         num_blogs = per_page + 2
-        output_dir, tmpdir = self._run_synthetic_build(num_events=1, num_blogs=num_blogs)
+        output_dir, tmpdir = self._run_synthetic_build(
+            num_events=1, num_blogs=num_blogs
+        )
         self.addCleanup(tmpdir.cleanup)
 
         self.assertFalse((output_dir / "category").exists())
@@ -701,9 +711,15 @@ class TestPelicanConf(unittest.TestCase):
                 self.stylesheets: list[str] = []
                 self.scripts: list[str] = []
 
-            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            def handle_starttag(
+                self, tag: str, attrs: list[tuple[str, str | None]]
+            ) -> None:
                 attr_map = dict(attrs)
-                if tag.lower() == "link" and attr_map.get("rel") == "stylesheet" and attr_map.get("href"):
+                if (
+                    tag.lower() == "link"
+                    and attr_map.get("rel") == "stylesheet"
+                    and attr_map.get("href")
+                ):
                     self.stylesheets.append(attr_map["href"])
                 elif tag.lower() == "script" and attr_map.get("src"):
                     self.scripts.append(attr_map["src"])
@@ -725,12 +741,16 @@ class TestPelicanConf(unittest.TestCase):
             urls = parser.stylesheets + parser.scripts
             for rel_asset in expected_assets:
                 expected_hash = pelicanconf.THEME_ASSET_HASHES[rel_asset]
-                matches = [u for u in urls if urlsplit(u).path.endswith(f"theme/{rel_asset}")]
+                matches = [
+                    u for u in urls if urlsplit(u).path.endswith(f"theme/{rel_asset}")
+                ]
                 self.assertEqual(len(matches), 1, f"{rel_page} missing {rel_asset}")
                 parsed = urlsplit(matches[0])
                 self.assertEqual(parse_qs(parsed.query).get("v"), [expected_hash])
                 resolved = (page_path.parent / parsed.path).resolve()
-                self.assertTrue(resolved.is_file(), f"{matches[0]} did not resolve to a built file")
+                self.assertTrue(
+                    resolved.is_file(), f"{matches[0]} did not resolve to a built file"
+                )
 
     def test_atom_feed_discovery_matches_generated_feeds(self) -> None:
         class _FeedLinkParser(HTMLParser):
@@ -738,14 +758,18 @@ class TestPelicanConf(unittest.TestCase):
                 super().__init__(convert_charrefs=True)
                 self.feeds: list[tuple[str, str]] = []
 
-            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            def handle_starttag(
+                self, tag: str, attrs: list[tuple[str, str | None]]
+            ) -> None:
                 attr_map = dict(attrs)
                 if (
                     tag.lower() == "link"
                     and attr_map.get("rel") == "alternate"
                     and attr_map.get("type") == "application/atom+xml"
                 ):
-                    self.feeds.append((attr_map.get("title") or "", attr_map.get("href") or ""))
+                    self.feeds.append(
+                        (attr_map.get("title") or "", attr_map.get("href") or "")
+                    )
 
         def parse_feeds(html_path: Path) -> list[tuple[str, str]]:
             parser = _FeedLinkParser()
@@ -781,7 +805,9 @@ class TestPelicanConf(unittest.TestCase):
             advertised_paths = set()
             for title, href in links:
                 self.assertTrue(title.strip(), f"Empty feed title on {rel_page}")
-                self.assertTrue(href.startswith("/"), f"Expected {href!r} to start with /")
+                self.assertTrue(
+                    href.startswith("/"), f"Expected {href!r} to start with /"
+                )
                 advertised_paths.add(href.lstrip("/"))
             self.assertEqual(advertised_paths, dev_generated)
 
@@ -828,11 +854,16 @@ class TestPelicanConf(unittest.TestCase):
                 self.feed_hrefs: list[str] = []
                 self.has_footer = False
 
-            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            def handle_starttag(
+                self, tag: str, attrs: list[tuple[str, str | None]]
+            ) -> None:
                 attr_map = dict(attrs)
                 if tag.lower() == "footer":
                     self.has_footer = True
-                elif tag.lower() == "a" and attr_map.get("type") == "application/atom+xml":
+                elif (
+                    tag.lower() == "a"
+                    and attr_map.get("type") == "application/atom+xml"
+                ):
                     self.feed_hrefs.append(attr_map.get("href") or "")
 
         for settings_file, num_blogs in (("pelicanconf.py", 0), ("publishconf.py", 1)):
@@ -858,13 +889,159 @@ class TestPelicanConf(unittest.TestCase):
 
             advertised = {href.removeprefix(prefix) for href in parser.feed_hrefs}
             generated_files = list((out_dir / "feeds").rglob("*.atom.xml"))
-            generated_paths = {p.relative_to(out_dir).as_posix() for p in generated_files}
+            generated_paths = {
+                p.relative_to(out_dir).as_posix() for p in generated_files
+            }
             self.assertEqual(advertised, generated_paths)
 
             for feed_file in generated_files:
                 raw = feed_file.read_text(encoding="utf-8")
                 self.assertNotIn("<?xml-stylesheet", raw)
-                self.assertEqual(ET.fromstring(raw).tag, "{http://www.w3.org/2005/Atom}feed")
+                self.assertEqual(
+                    ET.fromstring(raw).tag, "{http://www.w3.org/2005/Atom}feed"
+                )
+
+    def test_canonical_and_open_graph_tags_on_publish_and_dev_builds(self) -> None:
+        class _MetaParser(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__(convert_charrefs=True)
+                self.canonical: list[str] = []
+                self.meta: dict[str, str] = {}
+
+            def handle_starttag(
+                self, tag: str, attrs: list[tuple[str, str | None]]
+            ) -> None:
+                attr_map = dict(attrs)
+                if (
+                    tag.lower() == "link"
+                    and attr_map.get("rel") == "canonical"
+                    and attr_map.get("href")
+                ):
+                    self.canonical.append(attr_map["href"])
+                elif tag.lower() == "meta":
+                    key = attr_map.get("property") or attr_map.get("name")
+                    if key and attr_map.get("content") is not None:
+                        self.meta[key] = attr_map["content"]
+
+        def parse_meta(html_path: Path) -> _MetaParser:
+            parser = _MetaParser()
+            parser.feed(html_path.read_text(encoding="utf-8"))
+            parser.close()
+            return parser
+
+        # Dev build (SITEURL = "", RELATIVE_URLS = True): omit absolute canonical / OG URLs.
+        dev_out, dev_tmp = self._run_synthetic_build(
+            num_events=1, num_blogs=0, settings_file="pelicanconf.py"
+        )
+        self.addCleanup(dev_tmp.cleanup)
+        dev_idx = parse_meta(dev_out / "index.html")
+        self.assertEqual(dev_idx.canonical, [])
+        self.assertNotIn("og:url", dev_idx.meta)
+        self.assertNotIn("og:image", dev_idx.meta)
+
+        # Publish build (publishconf.py): emit canonical, og:url, og:image, twitter:card.
+        pub_settings = read_settings("publishconf.py")
+        site_url = pub_settings["SITEURL"].rstrip("/")
+        theme_hashes = pelicanconf.load_theme_asset_hashes()
+
+        pub_out, pub_tmp = self._run_synthetic_build(
+            num_events=1,
+            num_blogs=pelicanconf.DEFAULT_PAGINATION + 1,
+            settings_file="publishconf.py",
+        )
+        self.addCleanup(pub_tmp.cleanup)
+
+        event_pages = [
+            p for p in (pub_out / "events").glob("*.html") if p.name != "index.html"
+        ]
+        self.assertTrue(event_pages)
+        event_rel = event_pages[0].relative_to(pub_out).as_posix()
+
+        routes = (
+            "index.html",
+            "events/index.html",
+            "events/archive/index.html",
+            "blog/index.html",
+            "blog/page/2/index.html",
+            "feeds/index.html",
+            event_rel,
+        )
+        for rel_page in routes:
+            parsed = parse_meta(pub_out / rel_page)
+            self.assertEqual(
+                len(parsed.canonical), 1, f"Expected 1 canonical on {rel_page}"
+            )
+            canonical = parsed.canonical[0]
+            self.assertTrue(canonical.startswith(f"{site_url}/"))
+            self.assertEqual(parsed.meta.get("og:url"), canonical)
+
+            rel_from_canonical = canonical.removeprefix(f"{site_url}/")
+            target = (
+                pub_out / rel_from_canonical / "index.html"
+                if not rel_from_canonical or rel_from_canonical.endswith("/")
+                else pub_out / rel_from_canonical
+            )
+            self.assertEqual(target, pub_out / rel_page)
+
+            og_image = parsed.meta.get("og:image", "")
+            img_parts = urlsplit(og_image)
+            self.assertEqual(f"{img_parts.scheme}://{img_parts.netloc}", site_url)
+            img_target = pub_out / img_parts.path.lstrip("/")
+            self.assertTrue(
+                img_target.is_file(),
+                f"Default og:image {og_image!r} did not resolve to {img_target}",
+            )
+            with Image.open(img_target) as im:
+                self.assertGreater(im.width, 0)
+                self.assertGreater(im.height, 0)
+                self.assertEqual(parsed.meta.get("og:image:width"), str(im.width))
+                self.assertEqual(parsed.meta.get("og:image:height"), str(im.height))
+
+            if img_parts.path.startswith("/theme/"):
+                rel_asset = img_parts.path.removeprefix("/theme/")
+                self.assertEqual(
+                    parse_qs(img_parts.query).get("v"), [theme_hashes[rel_asset]]
+                )
+
+            self.assertEqual(parsed.meta.get("twitter:card"), "summary_large_image")
+
+        # Custom article `image:` frontmatter overrides the default og:image.
+        with tempfile.TemporaryDirectory() as custom_tmp:
+            c_root = Path(custom_tmp)
+            c_content = c_root / "content"
+            c_out = c_root / "output"
+            (c_content / "events").mkdir(parents=True)
+            (c_content / "events" / "custom.md").write_text(
+                "---\n"
+                "title: Custom Image Talk\n"
+                "status: published\n"
+                "date: 2026-11-01\n"
+                "eventtype: Talk\n"
+                "image: /static/event_media/custom.png\n"
+                "---\n"
+                "Details.\n",
+                encoding="utf-8",
+            )
+            c_settings = read_settings(
+                "publishconf.py",
+                override={
+                    "PATH": str(c_content),
+                    "OUTPUT_PATH": str(c_out),
+                    "STATIC_PATHS": [],
+                    "EXTRA_PATH_METADATA": {},
+                    "PLUGINS": ["yaml_metadata"],
+                    "CACHE_CONTENT": False,
+                    "LOAD_CONTENT_CACHE": False,
+                },
+            )
+            Pelican(c_settings).run()
+            custom_meta = parse_meta(c_out / "events" / "custom-image-talk.html")
+            self.assertEqual(
+                custom_meta.meta.get("og:image"),
+                f"{site_url}/static/event_media/custom.png",
+            )
+            self.assertNotIn("og:image:width", custom_meta.meta)
+            self.assertNotIn("og:image:height", custom_meta.meta)
 
 
 if __name__ == "__main__":

@@ -21,6 +21,41 @@
   <meta property="og:description" content="{{ meta_desc|forceescape }}">
   {% endif %}
   <meta property="og:type" content="{{ 'article' if article else 'website' }}">
+  {% if page %}
+    {% set canonical_rel = page.url %}
+  {% elif article %}
+    {% set canonical_rel = article.url %}
+  {% elif articles_page %}
+    {% set canonical_rel = articles_page.url %}
+  {% elif output_file == 'index.html' %}
+    {% set canonical_rel = '' %}
+  {% elif output_file and output_file.endswith('/index.html') %}
+    {% set canonical_rel = output_file[:-10] %}
+  {% elif output_file %}
+    {% set canonical_rel = output_file %}
+  {% else %}
+    {% set canonical_rel = '' %}
+  {% endif %}
+  {% set is_abs_site = SITEURL and (SITEURL.startswith('http://') or SITEURL.startswith('https://')) %}
+  {% if is_abs_site %}
+    {% set canonical_url = SITEURL.rstrip('/') ~ '/' ~ canonical_rel.lstrip('/') %}
+    {% set raw_og_image = (page.image if (page and page.image) else (article.image if (article and article.image) else ''))|string|trim %}
+    {% if raw_og_image %}
+      {% set og_image_url = raw_og_image if (raw_og_image.startswith('http://') or raw_og_image.startswith('https://')) else (SITEURL.rstrip('/') ~ '/' ~ raw_og_image.lstrip('/')) %}
+    {% else %}
+      {% set og_default_hash = THEME_ASSET_HASHES.get('images/og-default.png') if THEME_ASSET_HASHES else '' %}
+      {% set og_image_url = SITEURL.rstrip('/') ~ '/theme/images/og-default.png' ~ ('?v=' ~ og_default_hash if og_default_hash else '') %}
+    {% endif %}
+  <link rel="canonical" href="{{ canonical_url|forceescape }}">
+  <meta property="og:url" content="{{ canonical_url|forceescape }}">
+  <meta property="og:image" content="{{ og_image_url|forceescape }}">
+    {% if not raw_og_image %}
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ SITENAME|striptags|forceescape }}">
+    {% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
 
   <!-- CSS Link -->
   <link rel="stylesheet" href="{{ SITEURL }}/theme/css/style.css{% if THEME_ASSET_HASHES and THEME_ASSET_HASHES.get('css/style.css') %}?v={{ THEME_ASSET_HASHES['css/style.css'] }}{% endif %}">

@@ -344,6 +344,7 @@ class TestDynamicDatesContract(unittest.TestCase):
 
         result = subprocess.run(
             [node, "--test", "tests/test_dynamic_dates.mjs"],
+            check=False,
             capture_output=True,
             text=True,
         )
