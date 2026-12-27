@@ -48,7 +48,7 @@ Both sections are managed directly in **Pages CMS**:
 
 * **Dynamic dates & copyright year:** Upcoming/past event listings, the today highlight, and the footer copyright year update automatically in the browser (with build-time defaults for crawlers and non-JS visitors).
 * **Constitution PDF:** Updating the Constitution via **Constitution** in Pages CMS automatically recompiles `constitution.pdf`; the latest PDF will be available to download from the **About Us** page 1–2 minutes after saving.
-* **Image optimization:** During deployment, large PNG and JPEG uploads in the Events, Blog, Location Guides, and About Us media folders are automatically resized (up to 1600 px) and converted to WebP in the published site—leaving sponsor logos, social icons, and source files in Pages CMS untouched.
+* **Image optimization:** During deployment, large PNG and JPEG uploads in the Events, Blog, Location Guides, and About Us media folders are automatically resized (up to 1600 px) and converted to WebP in the published site. Source files uploaded to this repository are untouched.
 
 ---
 
