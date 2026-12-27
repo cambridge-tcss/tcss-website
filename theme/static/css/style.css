@@ -207,6 +207,7 @@ footer a:hover {
 }
 
 .footer-social-links a {
+  position: relative;
   display: inline-flex;
   width: 2.5rem;
   height: 2.5rem;
@@ -214,6 +215,7 @@ footer a:hover {
   justify-content: center;
   border-radius: 4px;
   text-decoration: none;
+  transition: background-color var(--transition-fast);
 }
 
 .footer-social-links a:focus-visible {
@@ -225,6 +227,38 @@ footer a:hover {
   display: block;
   width: 1.75rem;
   height: 1.75rem;
+}
+
+@media (hover: hover) {
+  .footer-social-links a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .footer-social-links a::after {
+    content: attr(aria-label);
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    left: 50%;
+    transform: translate(-50%, 4px);
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    background-color: var(--color-primary-light);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--color-white);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .footer-social-links a:hover::after,
+  .footer-social-links a:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 
